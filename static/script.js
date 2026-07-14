@@ -1,6 +1,7 @@
 let temp_div;
 let deg = 0;
 let center;
+let balls = []
 window.addEventListener("load",()=>{
     temp_div = document.createElement("div");
     temp_div.classList.add("cannon");
@@ -11,6 +12,7 @@ window.addEventListener("load",()=>{
     document.body.appendChild(temp_center);
     
     center = get_center(temp_div);
+    generate_balls();
 })
 /*
 Ska alltså göra så att cannonen riktas mot musen
@@ -44,3 +46,42 @@ function get_center(element){
     point.y = box.top + (box.height/2)
     return point
 }
+
+/*
+0 0
+0 1
+0 2
+1 0
+1 1
+1 2
+2 0
+2 1
+2 2
+*/
+function generate_balls(){
+    let count = 3
+    for (let i = 0;i<count;i++){
+        for (let j = 0;j<count;j++){
+            let id = j+(count*i)
+            balls[id] = new Ball(id);
+            balls[id].y = 500 + BALL_HEIGHT * i;
+            if(i % 2 == 0)
+                balls[id].x = 500 + BALL_WIDTH * j
+            else 
+                balls[id].x = 515 + (BALL_WIDTH) * j
+        }
+    }
+
+    for (ball of balls){
+        temp_ball = document.createElement("div")
+        temp_ball.style.position = "absolute"
+        temp_ball.style.left = ball.x + "px";
+        temp_ball.style.top = ball.y + "px";
+        temp_ball.style.backgroundColor = "red"
+        temp_ball.style.width="30px"
+        temp_ball.style.height="30px"
+        temp_ball.style.borderRadius = "30px"
+        document.body.appendChild(temp_ball)
+    }
+}
+
