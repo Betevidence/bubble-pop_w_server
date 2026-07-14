@@ -1,0 +1,27 @@
+.cannon {
+    width: 100px;
+    height: 100px;
+    background-color: black;
+    position: absolute;
+    top: 500px;
+    left: 650px;
+}
+
+.show-center{
+    width: 10px;
+    height: 10px;
+    background-color: red;
+    position: absolute;
+    top: 350px;
+    right: 500px
+}
+
+.ball{
+    width: 30px;
+    height: 30px;
+    background-color: red;
+    position: absolute;
+    border-radius: 15px;
+    top: 350px;
+    left: 300px
+}
