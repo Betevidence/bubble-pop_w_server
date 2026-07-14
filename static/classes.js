@@ -14,15 +14,15 @@ is marked
 neighbours[6]
 */
 class Ball {
-    constructor(){
-        this.id;
+    constructor(id){
+        this.id = id;
         this.color;
-        this.width;
-        this.height;
+        this.width = BALL_WIDTH;
+        this.height = BALL_HEIGHT;
         this.x;
         this.y;
         this.isMarked = null;
-        this.adjacent[6];
+        this.adjacent = [];
     }    
 }
 
