@@ -13,6 +13,7 @@ window.addEventListener("load",()=>{
     
     center = get_center(temp_div);
     generate_balls();
+    group_balls();
 })
 /*
 Ska alltså göra så att cannonen riktas mot musen
@@ -47,41 +48,56 @@ function get_center(element){
     return point
 }
 
-/*
-0 0
-0 1
-0 2
-1 0
-1 1
-1 2
-2 0
-2 1
-2 2
-*/
+
+
 function generate_balls(){
-    let count = 3
+    let count = 7
     for (let i = 0;i<count;i++){
         for (let j = 0;j<count;j++){
             let id = j+(count*i)
             balls[id] = new Ball(id);
-            balls[id].y = 500 + BALL_HEIGHT * i;
+            balls[id].y = CREATION_Y + (BALL_HEIGHT - 5) * i;
             if(i % 2 == 0)
-                balls[id].x = 500 + BALL_WIDTH * j
+                balls[id].x = CREATION_X + BALL_WIDTH * j
             else 
-                balls[id].x = 515 + (BALL_WIDTH) * j
+                balls[id].x = CREATION_X + (BALL_WIDTH/2) + (BALL_WIDTH) * j
+            balls[id].update_center();
+            //console.log(balls[id].center_x,balls[id].center_y)
         }
     }
 
     for (ball of balls){
         temp_ball = document.createElement("div")
+        temp_ball.textContent = ball.id + ""
         temp_ball.style.position = "absolute"
         temp_ball.style.left = ball.x + "px";
         temp_ball.style.top = ball.y + "px";
-        temp_ball.style.backgroundColor = "red"
-        temp_ball.style.width="30px"
-        temp_ball.style.height="30px"
+        if(perlin.get(ball.x/100,ball.y/100)>0.001)
+            temp_ball.style.display = "none"
+        else
+            temp_ball.style.backgroundColor = "red"
+        temp_ball.style.width=ball.width + "px"
+        temp_ball.style.height=ball.height + "px"
         temp_ball.style.borderRadius = "30px"
         document.body.appendChild(temp_ball)
+    }
+}
+/**
+ * Group balls based on distance
+ */
+function group_balls(){
+    for (prime_ball of balls){
+        console.log("hej");
+        for(sec_ball of balls){
+            let distance = get_hypo(prime_ball.center_x,prime_ball.center_y,sec_ball.center_x,sec_ball.center_y)
+            if( distance > 0 && distance < 55){
+                prime_ball.adjacent.push(sec_ball)
+            }
+        }
+        console.log("Ball " + prime_ball.id + " has neighbors")
+        for(neighbor of prime_ball.adjacent)
+                console.log(neighbor.id)
+        console.log("\n")
     }
 }
 
