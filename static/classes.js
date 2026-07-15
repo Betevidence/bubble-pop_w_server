@@ -21,8 +21,17 @@ class Ball {
         this.height = BALL_HEIGHT;
         this.x;
         this.y;
+        this.center_x;
+        this.center_y;
         this.isMarked = null;
         this.adjacent = [];
+    }
+    /**
+     * Update center position
+     */
+    update_center() {
+        this.center_x = this.x + BALL_WIDTH/2;
+        this.center_y = this.y + BALL_HEIGHT/2;
     }    
 }
 
