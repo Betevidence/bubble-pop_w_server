@@ -52,33 +52,40 @@ function get_center(element){
 
 function generate_balls(){
     let count = 7
+    let id = 0;
     for (let i = 0;i<count;i++){
         for (let j = 0;j<count;j++){
-            let id = j+(count*i)
-            balls[id] = new Ball(id);
-            balls[id].y = CREATION_Y + (BALL_HEIGHT - 5) * i;
+            let ball_y = CREATION_Y + (BALL_HEIGHT - 5) * i;
+            let ball_x;
             if(i % 2 == 0)
-                balls[id].x = CREATION_X + BALL_WIDTH * j
+                ball_x = CREATION_X + BALL_WIDTH * j
             else 
-                balls[id].x = CREATION_X + (BALL_WIDTH/2) + (BALL_WIDTH) * j
+                ball_x = CREATION_X + (BALL_WIDTH/2) + (BALL_WIDTH) * j
+            if(perlin.get(ball_x/100,ball_y/100)>0.001)
+                continue;
+                
+            balls.push(new Ball(id));
+            balls[id].x = ball_x;
+            balls[id].y = ball_y;
+            
             balls[id].update_center();
+            id++;
             //console.log(balls[id].center_x,balls[id].center_y)
         }
     }
+    console.log(balls)
 
     for (ball of balls){
         temp_ball = document.createElement("div")
         temp_ball.textContent = ball.id + ""
         temp_ball.style.position = "absolute"
+        temp_ball.style.backgroundColor = "red"
         temp_ball.style.left = ball.x + "px";
         temp_ball.style.top = ball.y + "px";
-        if(perlin.get(ball.x/100,ball.y/100)>0.001)
-            temp_ball.style.display = "none"
-        else
-            temp_ball.style.backgroundColor = "red"
         temp_ball.style.width=ball.width + "px"
         temp_ball.style.height=ball.height + "px"
         temp_ball.style.borderRadius = "30px"
+        ball.element = temp_ball;
         document.body.appendChild(temp_ball)
     }
 }
