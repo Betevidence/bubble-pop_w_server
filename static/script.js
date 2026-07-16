@@ -14,6 +14,7 @@ window.addEventListener("load",()=>{
     center = get_center(temp_div);
     generate_balls();
     group_balls();
+    move_balls();
 })
 /*
 Ska alltså göra så att cannonen riktas mot musen
@@ -105,6 +106,12 @@ function group_balls(){
         for(neighbor of prime_ball.adjacent)
                 console.log(neighbor.id)
         console.log("\n")
+    }
+}
+
+function move_balls(){
+    for (ball of balls){
+        ball.move_down(1)
     }
 }
 
