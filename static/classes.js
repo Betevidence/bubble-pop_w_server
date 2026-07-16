@@ -1,7 +1,12 @@
 class Cannon {
     constructor () {
-        
+        this.x;
+        this.y;
+        this.center_x;
+        this.center_y;
+        this.stock = []
     }
+
     
 }
 /*
