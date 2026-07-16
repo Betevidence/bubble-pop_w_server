@@ -30,6 +30,7 @@ class Ball {
         this.center_y;
         this.isMarked = null;
         this.adjacent = [];
+        this.element;
     }
     /**
      * Update center position
@@ -37,6 +38,22 @@ class Ball {
     update_center() {
         this.center_x = this.x + BALL_WIDTH/2;
         this.center_y = this.y + BALL_HEIGHT/2;
+    }
+    move_down(steps){
+        let moved = 0;
+        let rate = 3
+        let interval = setInterval(() => {
+            if(moved<(50*steps)){
+                this.y += rate;
+                this.element.style.top = this.y + "px";
+                moved += rate;
+            }
+            else
+                clearInterval(interval)
+        }, 50 );
+            
+        
+        this.update_center()
     }    
 }
 
