@@ -6,32 +6,14 @@ let cannon;
 window.addEventListener("load",()=>{
     cannon = new Cannon();
     cannon.element = document.createElement("div");
+    cannon.update_element()
     cannon.element.classList.add("cannon");
-    console.log(cannon.element)
     document.body.appendChild(cannon.element);
-    //temp_div = document.createElement("div");
-    //temp_div.classList.add("cannon");
-    //document.body.appendChild(temp_div);
     window.addEventListener("mousemove",cannon.rotation)
     generate_balls();
     group_balls();
     move_balls();
 })
-/*
-Ska alltså göra så att cannonen riktas mot musen
-Subtrahera pekarens koordinater med cannonens koordinater -> gör så att cannonen blir 0,0
-*/
-function rotate_cannon(event){
-    let pos_x = event.x - center.x
-    let pos_y = event.y - center.y
-    let hypo = get_hypo(pos_x,pos_y,0,0);
-    pos_x/=hypo;
-    pos_y/=hypo;
-    let tan_deg = pos_y/pos_x;
-    let deg = Math.atan(tan_deg) * (180/Math.PI)
-    
-    temp_div.style.transform = 'rotate(' + deg + 'deg)';
-}
 
 function get_hypo(x1,y1,x2,y2){
     let opposite = Math.abs(y2-y1);
@@ -75,7 +57,6 @@ function generate_balls(){
             //console.log(balls[id].center_x,balls[id].center_y)
         }
     }
-    console.log(balls)
 
     for (ball of balls){
         temp_ball = document.createElement("div")
@@ -96,17 +77,16 @@ function generate_balls(){
  */
 function group_balls(){
     for (prime_ball of balls){
-        console.log("hej");
         for(sec_ball of balls){
             let distance = get_hypo(prime_ball.center_x,prime_ball.center_y,sec_ball.center_x,sec_ball.center_y)
             if( distance > 0 && distance < 55){
                 prime_ball.adjacent.push(sec_ball)
             }
         }
-        console.log("Ball " + prime_ball.id + " has neighbors")
-        for(neighbor of prime_ball.adjacent)
-                console.log(neighbor.id)
-        console.log("\n")
+        //console.log("Ball " + prime_ball.id + " has neighbors")
+        //for(neighbor of prime_ball.adjacent)
+          //      console.log(neighbor.id)
+        //console.log("\n")
     }
 }
 
@@ -116,3 +96,20 @@ function move_balls(){
     }
 }
 
+/*
+Ska alltså göra så att cannonen riktas mot musen
+Subtrahera pekarens koordinater med cannonens koordinater -> gör så att cannonen blir 0,0
+*/
+/*
+function rotate_cannon(event){
+    let pos_x = event.x - center.x
+    let pos_y = event.y - center.y
+    let hypo = get_hypo(pos_x,pos_y,0,0);
+    pos_x/=hypo;
+    pos_y/=hypo;
+    let tan_deg = pos_y/pos_x;
+    let deg = Math.atan(tan_deg) * (180/Math.PI)
+    
+    temp_div.style.transform = 'rotate(' + deg + 'deg)';
+}
+*/
