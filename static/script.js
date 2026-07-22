@@ -2,16 +2,17 @@ let temp_div;
 let deg = 0;
 let center;
 let balls = []
+let cannon;
 window.addEventListener("load",()=>{
-    temp_div = document.createElement("div");
-    temp_div.classList.add("cannon");
-    document.body.appendChild(temp_div);
-    window.addEventListener("mousemove",rotate_cannon);
-    temp_center = document.createElement("div")
-    temp_center.classList.add("show-center")
-    document.body.appendChild(temp_center);
-    
-    center = get_center(temp_div);
+    cannon = new Cannon();
+    cannon.element = document.createElement("div");
+    cannon.element.classList.add("cannon");
+    console.log(cannon.element)
+    document.body.appendChild(cannon.element);
+    //temp_div = document.createElement("div");
+    //temp_div.classList.add("cannon");
+    //document.body.appendChild(temp_div);
+    window.addEventListener("mousemove",cannon.rotation)
     generate_balls();
     group_balls();
     move_balls();

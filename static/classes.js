@@ -17,14 +17,29 @@ class BaseObject{
         this.center_x = this.x + this.width/2;
         this.center_y = this.y + this.height/2;
     }
+    update_element(){
+        this.element.style.top = this.y + "px";
+        this.element.style.left = this.x + "px";
+        this.element.style.width = this.width + "px"
+        this.element.style.height = this.height + "px"
+    }
 }
 
 class Cannon extends BaseObject{
     constructor () {
         super()
+        this.width = 100;
+        this.height = 100;
+        this.x = 650;
+        this.y = 500;
         this.stock = []
+        this.rotation = this.rotation.bind(this)
+
+        this.update_center()
     }
     rotation(event){
+        console.log(event.x + " " + event.y)
+        console.log(this.center_x,this.center_y)
         let pos_x = event.x - this.center_x;
         let pos_y = event.y - this.center_y;
         let hypo = get_hypo(pos_x,pos_y,0,0);
@@ -32,13 +47,10 @@ class Cannon extends BaseObject{
         pos_y/=hypo;
         let tan_deg = pos_y/pos_x;
         let deg = Math.atan(tan_deg) * (180/Math.PI)
+        
         if(this.element)
             this.element.style.transform = 'rotate(' + deg + 'deg)';
-        else
-            console.log(this.element)
     }
-
-    
 }
 
 class Ball extends BaseObject{
