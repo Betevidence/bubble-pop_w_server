@@ -1,10 +1,6 @@
 .cannon {
-    width: 100px;
-    height: 100px;
     background-color: black;
     position: absolute;
-    top: 500px;
-    left: 650px;
 }
 
 .show-center{
