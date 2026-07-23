@@ -1,5 +1,4 @@
 .cannon {
-    background-color: black;
     position: absolute;
 }
 
@@ -13,11 +12,6 @@
 }
 
 .ball{
-    width: 30px;
-    height: 30px;
-    background-color: red;
     position: absolute;
-    border-radius: 15px;
-    top: 350px;
-    left: 300px
+    border-radius: 50px;
 }
