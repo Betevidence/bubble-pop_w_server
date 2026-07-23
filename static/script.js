@@ -5,13 +5,14 @@ let balls = []
 let cannon;
 window.addEventListener("load",()=>{
     cannon = new Cannon();
-    cannon.element = document.createElement("div");
+    cannon.element = cannon.create_element(["cannon"])
     cannon.update_element()
     cannon.element.classList.add("cannon");
     document.body.appendChild(cannon.element);
     window.addEventListener("mousemove",cannon.rotation)
+    window.addEventListener("click",cannon.shoot)
     generate_balls();
-    group_balls();
+    //group_balls();
     move_balls();
 })
 
@@ -59,17 +60,9 @@ function generate_balls(){
     }
 
     for (ball of balls){
-        temp_ball = document.createElement("div")
-        temp_ball.textContent = ball.id + ""
-        temp_ball.style.position = "absolute"
-        temp_ball.style.backgroundColor = "red"
-        temp_ball.style.left = ball.x + "px";
-        temp_ball.style.top = ball.y + "px";
-        temp_ball.style.width=ball.width + "px"
-        temp_ball.style.height=ball.height + "px"
-        temp_ball.style.borderRadius = "30px"
-        ball.element = temp_ball;
-        document.body.appendChild(temp_ball)
+        ball.element = ball.create_element(["ball"])
+        ball.element.textContent = ball.id + ""
+        document.body.appendChild(ball.element)
     }
 }
 /**
