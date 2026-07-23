@@ -23,33 +23,18 @@ class BaseObject{
         this.element.style.width = this.width + "px"
         this.element.style.height = this.height + "px"
     }
-}
+    create_element(classes){
+        let temp = document.createElement("div")
+        for (let classname of classes){
+            temp.classList.add(classname)
+        }
+        temp.style.width = this.width + "px"
+        temp.style.height = this.height + "px"
+        temp.style.top = this.y + "px"
+        temp.style.left = this.x + "px"
+        temp.style.backgroundColor = this.color;
+        return temp;
 
-class Cannon extends BaseObject{
-    constructor () {
-        super()
-        this.width = 100;
-        this.height = 100;
-        this.x = 650;
-        this.y = 500;
-        this.stock = []
-        this.rotation = this.rotation.bind(this)
-
-        this.update_center()
-    }
-    rotation(event){
-        console.log(event.x + " " + event.y)
-        console.log(this.center_x,this.center_y)
-        let pos_x = event.x - this.center_x;
-        let pos_y = event.y - this.center_y;
-        let hypo = get_hypo(pos_x,pos_y,0,0);
-        pos_x/=hypo;
-        pos_y/=hypo;
-        let tan_deg = pos_y/pos_x;
-        let deg = Math.atan(tan_deg) * (180/Math.PI)
-        
-        if(this.element)
-            this.element.style.transform = 'rotate(' + deg + 'deg)';
     }
 }
 
