@@ -11,3 +11,9 @@ const CANNON_WIDTH = 100;
 const CANNON_HEIGHT = 100;
 const CANNON_X = 650;
 const CANNON_Y = 500;
+
+const WALL_WIDTH = 15
+const WALL_HEIGHT = 600
+const WALL_Y = 100
+const WALL_LEFT_X = 400
+const WALL_RIGHT_OFFSET_X = 500;
