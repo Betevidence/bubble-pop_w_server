@@ -3,6 +3,9 @@ let deg = 0;
 let center;
 let balls = []
 let cannon;
+let wall_left;
+let wall_right;
+let cannon_ball;
 window.addEventListener("load",()=>{
     cannon = new Cannon();
     cannon.element = cannon.create_element(["cannon"])
@@ -15,6 +18,7 @@ window.addEventListener("load",()=>{
     generate_walls();
     //group_balls();
     move_balls();
+    setInterval(check_collision, 100);
 })
 
 function get_hypo(x1,y1,x2,y2){
@@ -34,9 +38,43 @@ function get_center(element){
     return point
 }
 
+function collision_sphere(sphere1,sphere2){
+    let radius1 = sphere1.width/2;
+    let radius2 = sphere2.width/2;
+    let distance = get_hypo(sphere1.x,sphere1.y,sphere2.x,sphere2.y)
+    if(radius1+radius2>=distance)
+        return true
+    else
+        return false
+}
+function check_collision(){
+    check_balls()
+    check_walls()
+    function check_balls() {
+        if(cannon_ball){
+            for (ball of balls){
+                if(collision_sphere(cannon_ball,ball)){
+                    console.log("TRÄFF")
+                }
+            }
+        }
+        
+    }
+
+    function check_walls(){
+        if(cannon_ball){
+            if(cannon_ball.x<=wall_left.x+wall_left.width)
+                console.log("TRÄFF")
+            else if(cannon_ball.x+cannon_ball.width>=wall_right.x)
+                console.log("TRÄFF")
+            return false;
+        }
+    }
+}
+
 function generate_walls(){
-    let wall_left = get_wall(WALL_LEFT_X,WALL_Y)
-    let wall_right = get_wall(WALL_LEFT_X + WALL_RIGHT_OFFSET_X,WALL_Y)
+    wall_left = get_wall(WALL_LEFT_X,WALL_Y)
+    wall_right = get_wall(WALL_LEFT_X + WALL_RIGHT_OFFSET_X,WALL_Y)
 
     document.body.appendChild(wall_left.element)
     document.body.appendChild(wall_right.element)
