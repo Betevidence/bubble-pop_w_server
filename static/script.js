@@ -12,6 +12,7 @@ window.addEventListener("load",()=>{
     window.addEventListener("mousemove",cannon.rotation)
     window.addEventListener("click",cannon.shoot)
     generate_balls();
+    generate_walls();
     //group_balls();
     move_balls();
 })
@@ -33,7 +34,25 @@ function get_center(element){
     return point
 }
 
+function generate_walls(){
+    let wall_left = get_wall(WALL_LEFT_X,WALL_Y)
+    let wall_right = get_wall(WALL_LEFT_X + WALL_RIGHT_OFFSET_X,WALL_Y)
 
+    document.body.appendChild(wall_left.element)
+    document.body.appendChild(wall_right.element)
+
+    function get_wall(x,y) {
+        let temp = new BaseObject()
+        temp.x = x;
+        temp.y = y;
+        temp.width = WALL_WIDTH;
+        temp.height = WALL_HEIGHT;
+        temp.color = "black"
+        temp.element = temp.create_element(["wall"])
+        return temp;
+
+    }
+}
 
 function generate_balls(){
     let count = 7
