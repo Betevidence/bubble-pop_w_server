@@ -102,17 +102,20 @@ class Cannon extends BaseObject{
         Create CannonBall at Cannon
         CannonBall moves in direction
         */
-       let adjacent = this.center_x - event.x
-       let opposite = this.center_y - event.y
-       let angle = Math.atan2(adjacent,opposite)
-       let cannon_ball = new CannonBall();
-       cannon_ball.direction = angle
-       cannon_ball.x = this.center_x - (BALL_HEIGHT/2)
-       cannon_ball.y = this.center_y - (BALL_WIDTH/2)
-       cannon_ball.update_center();
-       cannon_ball.calc_change();
-       cannon_ball.element = cannon_ball.create_element(["ball"])
-       document.body.appendChild(cannon_ball.element)
+
+        if(cannon_ball)
+            return;
+        let adjacent = this.center_x - event.x
+        let opposite = this.center_y - event.y
+        let angle = Math.atan2(adjacent,opposite)
+        cannon_ball = new CannonBall();
+        cannon_ball.direction = angle
+        cannon_ball.x = this.center_x - (BALL_HEIGHT/2)
+        cannon_ball.y = this.center_y - (BALL_WIDTH/2)
+        cannon_ball.update_center();
+        cannon_ball.calc_change();
+        cannon_ball.element = cannon_ball.create_element(["ball"])
+        document.body.appendChild(cannon_ball.element)
 
        setInterval(cannon_ball.move,5);
 
