@@ -2,6 +2,10 @@
     position: absolute;
 }
 
+.wall {
+    position: absolute;
+}
+
 .show-center{
     width: 10px;
     height: 10px;
