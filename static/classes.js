@@ -130,7 +130,7 @@ class CannonBall extends BaseObject{
     constructor(){
         super();
         this.velocity = CANNONBALL_VELOCITY;
-        this.direction;
+        this.direction; // Radians
         this.change_x;
         this.change_y;
         this.color = "blue"
