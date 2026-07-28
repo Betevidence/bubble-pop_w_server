@@ -17,3 +17,6 @@ const WALL_HEIGHT = 600
 const WALL_Y = 100
 const WALL_LEFT_X = 400
 const WALL_RIGHT_OFFSET_X = 500;
+
+const DETECTION_FREQUENCY = 50
+
