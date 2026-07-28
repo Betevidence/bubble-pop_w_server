@@ -16,9 +16,9 @@ window.addEventListener("load",()=>{
     window.addEventListener("click",cannon.shoot)
     generate_balls();
     generate_walls();
-    //group_balls();
+    group_balls();
     move_balls();
-    setInterval(check_collision, 100);
+    setInterval(check_collision, DETECTION_FREQUENCY);
 })
 
 function get_hypo(x1,y1,x2,y2){
@@ -48,25 +48,52 @@ function collision_sphere(sphere1,sphere2){
         return false
 }
 function check_collision(){
-    check_balls()
-    check_walls()
+    if(check_walls()){
+        //redirect
+        console.log((cannon_ball.direction*180)/Math.PI)
+        cannon_ball.direction *= -1
+        cannon_ball.calc_change()
+    }
+
+    let id = check_balls()
+    if(id >= 0){
+        for(let i = 0; i<balls.length;i++){
+            if(balls[i] && balls[i].id === id){
+                let neighbors = balls[i].adjacent;
+                for(let j = 0;j<neighbors.length;j++){
+                    neighbors[j].element.remove()
+                    balls[neighbors[j].id] = null;
+                }
+                balls[i].element.remove()
+                balls[i] = null;
+                cannon_ball.element.remove()
+                cannon_ball = null;
+            }
+        }
+    }
     function check_balls() {
         if(cannon_ball){
             for (ball of balls){
-                if(collision_sphere(cannon_ball,ball)){
+                if(ball && collision_sphere(cannon_ball,ball)){
                     console.log("TRÄFF")
+                    return ball.id
                 }
             }
+            return -1;
         }
         
     }
 
     function check_walls(){
         if(cannon_ball){
-            if(cannon_ball.x<=wall_left.x+wall_left.width)
+            if(cannon_ball.x<=wall_left.x+wall_left.width){
                 console.log("TRÄFF")
-            else if(cannon_ball.x+cannon_ball.width>=wall_right.x)
+                return true;
+            }
+            else if(cannon_ball.x+cannon_ball.width>=wall_right.x){
                 console.log("TRÄFF")
+                return true;
+            }
             return false;
         }
     }
