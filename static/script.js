@@ -130,10 +130,17 @@ function generate_balls(){
                 ball_x = CREATION_X + BALL_WIDTH * j
             else 
                 ball_x = CREATION_X + (BALL_WIDTH/2) + (BALL_WIDTH) * j
-            if(perlin.get(ball_x/100,ball_y/100)>0.001)
+            let noise = perlin.get(ball_x/100,ball_y/100)
+            if(noise>0.001)
                 continue;
-                
+            console.log(noise)
             balls.push(new Ball(id));
+            if(noise<COLOR_GROUP_BASE)
+                balls[id].color="black"
+            if(noise>COLOR_GROUP_BASE && noise<COLOR_GROUP_BASE+COLOR_GROUP_OFFSET)
+                balls[id].color="blue"
+            if(noise>COLOR_GROUP_BASE+COLOR_GROUP_OFFSET)
+                balls[id].color="green"
             balls[id].x = ball_x;
             balls[id].y = ball_y;
             
