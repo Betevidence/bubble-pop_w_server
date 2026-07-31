@@ -2,6 +2,7 @@ let temp_div;
 let deg = 0;
 let center;
 let balls = []
+let signals = []
 let cannon;
 let wall_left;
 let wall_right;
@@ -59,6 +60,9 @@ function check_collision(){
     if(id >= 0){
         for(let i = 0; i<balls.length;i++){
             if(balls[i] && balls[i].id === id){
+                signals.push(new Signal(balls[i]))
+                signals.at(-1).propagate()
+                /*
                 let neighbors = balls[i].adjacent;
                 for(let j = 0;j<neighbors.length;j++){
                     neighbors[j].element.remove()
