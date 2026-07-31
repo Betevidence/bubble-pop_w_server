@@ -70,6 +70,7 @@ function check_collision(){
                 }
                 balls[i].element.remove()
                 balls[i] = null;
+                */
                 cannon_ball.element.remove()
                 cannon_ball = null;
             }
@@ -135,12 +136,12 @@ function generate_balls(){
             else 
                 ball_x = CREATION_X + (BALL_WIDTH/2) + (BALL_WIDTH) * j
             let noise = perlin.get(ball_x/100,ball_y/100)
-            if(noise>0.001)
+            if(noise>0.1)
                 continue;
             console.log(noise)
             balls.push(new Ball(id));
             if(noise<COLOR_GROUP_BASE)
-                balls[id].color="black"
+                balls[id].color="red"
             if(noise>COLOR_GROUP_BASE && noise<COLOR_GROUP_BASE+COLOR_GROUP_OFFSET)
                 balls[id].color="blue"
             if(noise>COLOR_GROUP_BASE+COLOR_GROUP_OFFSET)
