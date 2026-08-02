@@ -152,27 +152,40 @@ class Signal {
   }
 
   propagate() {
-      console.log(this.currentBall)
-      console.log(this.currentBall.adjacent)
-      console.log(balls)
+    this.currentBall.isMarked = true;
+    if(this.currentBall.adjacent){
       this.currentBall.adjacent.forEach((element) => {
-        if (
-          element &&
-          !element.isMarked &&
-          element.color == this.currentBall.color
-        ) {
-          this.currentBall.isMarked = true;
-          signals.push(new Signal(element));
-          signals.at(-1).propagate();
-          
+      if (
+        element &&
+        !element.isMarked &&
+        element.color == this.currentBall.color
+      ) {
+        element.isMarked = true;
+        signals.push(new Signal(element));
+        signals.at(-1).propagate();
+      }
+    });
+    }
+  
+    ballsDict.get(this.currentBall.id).element.remove();
+    ballsDict.delete(this.currentBall.id)
+  }
+}
+
+class ClusteringSignal {
+  constructor(ball) {
+    this.currentBall = ball;
+  }
+  propagate() {
+    if(this.currentBall){
+      currentCluster.push(this.currentBall.id)
+      this.currentBall.isMarked = true;
+      this.currentBall.adjacent.forEach((element) => {
+        if (element && !element.isMarked) {
+          clusterSignals.push(new ClusteringSignal(element))
+          clusterSignals.at(-1).propagate()
         }
-      })
-      for (let i = 0; i < balls.length; i++) {
-            if (balls[i] && balls[i].id == this.currentBall.id) {
-              balls[i].element.remove();
-              balls[i] = null;
-            }
-          }
-    
+      });
+    }
   }
 }

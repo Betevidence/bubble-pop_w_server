@@ -2,7 +2,12 @@ let temp_div;
 let deg = 0;
 let center;
 let balls = []
+let ballsDict = new Map()
 let signals = []
+let clusterSignals = []
+let currentCluster = []
+let clustersPrev = []
+let clustersNew = []
 let cannon;
 let wall_left;
 let wall_right;
@@ -16,12 +21,20 @@ window.addEventListener("load",()=>{
     window.addEventListener("mousemove",cannon.rotation)
     window.addEventListener("click",cannon.shoot)
     generate_balls();
+    console.log(balls)
     generate_walls();
     group_balls();
     move_balls();
     setInterval(check_collision, DETECTION_FREQUENCY);
+    clustersPrev = calculate_clusters()
 })
 
+function reset_marks(){
+    for(let ball of ballsDict.values()){
+        if(ball)
+            ball.isMarked = false;
+    }
+}
 function get_hypo(x1,y1,x2,y2){
     let opposite = Math.abs(y2-y1);
     let adjacent = Math.abs(x2-x1);
@@ -51,36 +64,38 @@ function collision_sphere(sphere1,sphere2){
 function check_collision(){
     if(check_walls()){
         //redirect
-        console.log((cannon_ball.direction*180)/Math.PI)
+        //console.log((cannon_ball.direction*180)/Math.PI)
         cannon_ball.direction *= -1
         cannon_ball.calc_change()
     }
 
     let id = check_balls()
     if(id >= 0){
+        clustersPrev = calculate_clusters()
+        signals.push(new Signal(ballsDict.get(id)))
+        signals.at(-1).propagate()
+        cannon_ball.element.remove()
+        cannon_ball = null;
+        clustersNew = calculate_clusters()
+        destroy_clusters();
+        /*
         for(let i = 0; i<balls.length;i++){
             if(balls[i] && balls[i].id === id){
+                clustersPrev = calculate_clusters()
                 signals.push(new Signal(balls[i]))
                 signals.at(-1).propagate()
-                /*
-                let neighbors = balls[i].adjacent;
-                for(let j = 0;j<neighbors.length;j++){
-                    neighbors[j].element.remove()
-                    balls[neighbors[j].id] = null;
-                }
-                balls[i].element.remove()
-                balls[i] = null;
-                */
                 cannon_ball.element.remove()
                 cannon_ball = null;
+                clustersNew = calculate_clusters()
+                destroy_clusters();
             }
         }
+        */
     }
     function check_balls() {
         if(cannon_ball){
-            for (ball of balls){
+            for (ball of ballsDict.values()){
                 if(ball && collision_sphere(cannon_ball,ball)){
-                    console.log("TRÄFF")
                     return ball.id
                 }
             }
@@ -138,35 +153,50 @@ function generate_balls(){
             let noise = perlin.get(ball_x/100,ball_y/100)
             if(noise>0.1)
                 continue;
-            console.log(noise)
-            balls.push(new Ball(id));
+            let new_ball = new Ball(id)
+            balls.push(new_ball);
+            ballsDict.set(id,new_ball)
             if(noise<COLOR_GROUP_BASE)
-                balls[id].color="red"
+                ballsDict.get(id).color="red"
+                //balls[id].color="red"
             if(noise>COLOR_GROUP_BASE && noise<COLOR_GROUP_BASE+COLOR_GROUP_OFFSET)
-                balls[id].color="blue"
+                ballsDict.get(id).color="blue"
+                //balls[id].color="blue"
             if(noise>COLOR_GROUP_BASE+COLOR_GROUP_OFFSET)
-                balls[id].color="green"
-            balls[id].x = ball_x;
-            balls[id].y = ball_y;
+                ballsDict.get(id).color="green"
+                //balls[id].color="green"
+            ballsDict.get(id).x = ball_x
+            ballsDict.get(id).y = ball_y
+
+            //balls[id].x = ball_x;
+            //balls[id].y = ball_y;
             
-            balls[id].update_center();
+            ballsDict.get(id).update_center()
+            //balls[id].update_center();
             id++;
             //console.log(balls[id].center_x,balls[id].center_y)
         }
     }
 
+    for (let ball of ballsDict.values()){
+        ball.element = ball.create_element(["ball"])
+        ball.element.textContent = ball.id + ""
+        document.body.appendChild(ball.element)
+    }
+    /*
     for (ball of balls){
         ball.element = ball.create_element(["ball"])
         ball.element.textContent = ball.id + ""
         document.body.appendChild(ball.element)
     }
+    */
 }
 /**
  * Group balls based on distance
  */
 function group_balls(){
-    for (prime_ball of balls){
-        for(sec_ball of balls){
+    for (let prime_ball of ballsDict.values()){
+        for(let sec_ball of ballsDict.values()){
             let distance = get_hypo(prime_ball.center_x,prime_ball.center_y,sec_ball.center_x,sec_ball.center_y)
             if( distance > 0 && distance < 55){
                 prime_ball.adjacent.push(sec_ball)
@@ -180,11 +210,49 @@ function group_balls(){
 }
 
 function move_balls(){
-    for (ball of balls){
+    for (let ball of ballsDict.values()){
         ball.move_down(1)
     }
 }
+function sort_compare(a,b){
+    return a-b;
+}
+function destroy_clusters(){
+    let clustersTarget = [];
+    let matchFound;
+    for(let cluster of clustersNew){
+        matchFound = false;
+        for(let clusterComp of clustersPrev){
+            if(cluster.length === clusterComp.length){
+                let clusterSorted = cluster.sort(sort_compare);
+                let clusterCompSorted = clusterComp.sort(sort_compare)
+                if(JSON.stringify(clusterSorted) === JSON.stringify(clusterCompSorted)){
+                    matchFound = true;
+                    break;
+                }
 
+            }
+
+        }
+        if(!matchFound){
+            clustersTarget.push(cluster)
+        }
+    }
+    console.log(clustersTarget)
+}
+function calculate_clusters() {
+    let clusters = []
+    for(let ball of ballsDict.values()){
+        if (ball && !ball.isMarked){
+            let clusterSignal = new ClusteringSignal(ball)
+            clusterSignal.propagate()
+            clusters.push(currentCluster)
+            currentCluster = [];
+        }
+    }
+    reset_marks();
+    return clusters
+}
 /*
 Ska alltså göra så att cannonen riktas mot musen
 Subtrahera pekarens koordinater med cannonens koordinater -> gör så att cannonen blir 0,0
