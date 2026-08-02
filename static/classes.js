@@ -41,6 +41,7 @@ class Ball extends BaseObject {
   constructor(id) {
     super();
     this.id = id;
+    this.clusterId;
     this.width = BALL_WIDTH;
     this.height = BALL_HEIGHT;
     this.color = "red";
@@ -173,17 +174,37 @@ class Signal {
 }
 
 class ClusteringSignal {
-  constructor(ball) {
+  constructor(ball,clusterId) {
+    this.currentBall = ball;
+    this.clusterId = clusterId
+  }
+  propagate() {
+    if(this.currentBall){
+      //currentCluster.push(this.currentBall.id)
+      this.currentBall.isMarked = true;
+      this.currentBall.clusterId = this.clusterId;
+      this.currentBall.adjacent.forEach((element) => {
+        if (element && !element.isMarked) {
+          clusterSignals.push(new ClusteringSignal(element,this.clusterId))
+          clusterSignals.at(-1).propagate()
+        }
+      });
+    }
+  }
+}
+
+class ClusterCheckSignal{
+  constructor(ball){
     this.currentBall = ball;
   }
   propagate() {
     if(this.currentBall){
-      currentCluster.push(this.currentBall.id)
       this.currentBall.isMarked = true;
+      checkCluster.push(this.currentBall.id)
       this.currentBall.adjacent.forEach((element) => {
         if (element && !element.isMarked) {
-          clusterSignals.push(new ClusteringSignal(element))
-          clusterSignals.at(-1).propagate()
+          clusterCheckSignals.push(new ClusterCheckSignal(element))
+          clusterCheckSignals.at(-1).propagate()
         }
       });
     }
