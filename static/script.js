@@ -5,9 +5,11 @@ let balls = []
 let ballsDict = new Map()
 let signals = []
 let clusterSignals = []
+let clusterCheckSignals = []
 let currentCluster = []
 let clustersPrev = []
 let clustersNew = []
+let checkCluster = []
 let cannon;
 let wall_left;
 let wall_right;
@@ -26,7 +28,7 @@ window.addEventListener("load",()=>{
     group_balls();
     move_balls();
     setInterval(check_collision, DETECTION_FREQUENCY);
-    clustersPrev = calculate_clusters()
+    calculate_clusters();
 })
 
 function reset_marks(){
@@ -71,12 +73,10 @@ function check_collision(){
 
     let id = check_balls()
     if(id >= 0){
-        clustersPrev = calculate_clusters()
         signals.push(new Signal(ballsDict.get(id)))
         signals.at(-1).propagate()
         cannon_ball.element.remove()
         cannon_ball = null;
-        clustersNew = calculate_clusters()
         destroy_clusters();
         /*
         for(let i = 0; i<balls.length;i++){
@@ -218,40 +218,41 @@ function sort_compare(a,b){
     return a-b;
 }
 function destroy_clusters(){
-    let clustersTarget = [];
-    let matchFound;
-    for(let cluster of clustersNew){
-        matchFound = false;
-        for(let clusterComp of clustersPrev){
-            if(cluster.length === clusterComp.length){
-                let clusterSorted = cluster.sort(sort_compare);
-                let clusterCompSorted = clusterComp.sort(sort_compare)
-                if(JSON.stringify(clusterSorted) === JSON.stringify(clusterCompSorted)){
-                    matchFound = true;
-                    break;
-                }
-
-            }
-
-        }
-        if(!matchFound){
-            clustersTarget.push(cluster)
+    for(let ball of ballsDict.values()){
+        if(ball && !ball.isMarked){
+            let clusterCheckSignal = new ClusterCheckSignal(ball)
+            clusterCheckSignal.propagate()
+            checkCluster.sort(sort_compare)
+            console.log(checkCluster)
+            check_cluster_members()
+            checkCluster = []
         }
     }
-    console.log(clustersTarget)
+    reset_marks()
+}
+function check_cluster_members(){
+    let checkId = checkCluster[0]
+    let missingBalls = []
+    for(let ball of ballsDict.values()){
+        if(ball.clusterId === checkId && !checkCluster.includes(ball.id)){
+            console.log("Cluster mismatch for cluster " + checkId)
+            missingBalls.push(ball.id)
+        }
+    }
+    console.log("Missing: ", missingBalls)
 }
 function calculate_clusters() {
-    let clusters = []
+    let clusterId = 0;
     for(let ball of ballsDict.values()){
         if (ball && !ball.isMarked){
-            let clusterSignal = new ClusteringSignal(ball)
+            let clusterSignal = new ClusteringSignal(ball,clusterId)
             clusterSignal.propagate()
-            clusters.push(currentCluster)
-            currentCluster = [];
+            clusterId++;
+            //clusters.push(currentCluster)
+            //currentCluster = [];
         }
     }
     reset_marks();
-    return clusters
 }
 /*
 Ska alltså göra så att cannonen riktas mot musen
