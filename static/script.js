@@ -17,7 +17,7 @@ let cannon_ball;
 window.addEventListener("load",()=>{
     cannon = new Cannon();
     cannon.element = cannon.create_element(["cannon"])
-    cannon.update_element()
+    cannon.update_element_position()
     cannon.element.classList.add("cannon");
     document.body.appendChild(cannon.element);
     window.addEventListener("mousemove",cannon.rotation)
@@ -78,6 +78,7 @@ function check_collision(){
         cannon_ball.element.remove()
         cannon_ball = null;
         destroy_clusters();
+        //calculate_clusters()
         /*
         for(let i = 0; i<balls.length;i++){
             if(balls[i] && balls[i].id === id){
@@ -223,8 +224,8 @@ function destroy_clusters(){
             let clusterCheckSignal = new ClusterCheckSignal(ball)
             clusterCheckSignal.propagate()
             checkCluster.sort(sort_compare)
-            console.log(checkCluster)
-            check_cluster_members()
+            console.log("Check cluster: ",checkCluster)
+            compare_clusters(check_cluster_members())
             checkCluster = []
         }
     }
@@ -236,11 +237,77 @@ function check_cluster_members(){
     for(let ball of ballsDict.values()){
         if(ball.clusterId === checkId && !checkCluster.includes(ball.id)){
             console.log("Cluster mismatch for cluster " + checkId)
-            missingBalls.push(ball.id)
+            missingBalls.push(ball)
         }
     }
-    console.log("Missing: ", missingBalls)
+    if(missingBalls.length>1){
+        console.log("Missing: ", missingBalls)
+    }
+    return missingBalls
 }
+
+function get_cluster(clusterId){
+    let clusterBalls = []
+    for(let ball of ballsDict.values()){
+        if(ball.clusterId===clusterId)
+            clusterBalls.push(ball)
+    }
+    return clusterBalls;
+}
+
+function subtract_arrays(array1,array2){
+    return array1.filter(item => !array2.includes(item))
+}
+
+function delete_balls(balls){
+    for(let ball of balls){
+        ball.color="grey"
+        ball.update_element_color()
+        ballsDict.delete(ball.id)
+        /* 
+        ball.element.remove()
+        ballsDict.delete(ball.id)
+        */
+    }
+}
+function compare_clusters(missingBalls){
+    if(missingBalls.length>0){
+        let clusterBalls = get_cluster(missingBalls[0].clusterId)
+        let remainingBalls = subtract_arrays(clusterBalls,missingBalls)
+        let peak_missing = get_cluster_peak(missingBalls);
+        let peak_remaining = get_cluster_peak(remainingBalls);
+        
+        if(peak_missing<peak_remaining){
+            delete_balls(remainingBalls)
+        }
+        else if (peak_missing>peak_remaining){
+            //Delete missing
+            delete_balls(missingBalls)
+        }
+        else if (peak_missing===peak_remaining){
+            if(remainingBalls.length>=missingBalls.length){
+                //Delete missing
+                delete_balls(missingBalls)
+            }
+            else{
+                //Delete remaining
+                delete_balls(remainingBalls)
+            }
+            
+        }
+    }
+
+    function get_cluster_peak(balls){
+        let peak = 9999;
+        for(let ball of balls){
+            if(ball.y<peak)
+                peak = ball.y
+
+        }
+        return peak;
+    }
+}
+
 function calculate_clusters() {
     let clusterId = 0;
     for(let ball of ballsDict.values()){
