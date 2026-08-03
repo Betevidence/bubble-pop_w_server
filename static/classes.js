@@ -17,11 +17,16 @@ class BaseObject {
     this.center_x = this.x + this.width / 2;
     this.center_y = this.y + this.height / 2;
   }
-  update_element() {
+  update_element_position() {
     this.element.style.top = this.y + "px";
     this.element.style.left = this.x + "px";
+  }
+  update_element_dimensions(){
     this.element.style.width = this.width + "px";
     this.element.style.height = this.height + "px";
+  }
+  update_element_color(){
+    this.element.style.backgroundColor = this.color;
   }
   create_element(classes) {
     let temp = document.createElement("div");
@@ -182,6 +187,7 @@ class ClusteringSignal {
     if(this.currentBall){
       //currentCluster.push(this.currentBall.id)
       this.currentBall.isMarked = true;
+      this.currentBall.element.textContent = this.currentBall.id + "-" + this.clusterId
       this.currentBall.clusterId = this.clusterId;
       this.currentBall.adjacent.forEach((element) => {
         if (element && !element.isMarked) {
