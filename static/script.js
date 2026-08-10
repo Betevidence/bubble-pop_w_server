@@ -6,10 +6,13 @@ let ballsDict = new Map()
 let signals = []
 let clusterSignals = []
 let clusterCheckSignals = []
+
 let currentCluster = []
 let clustersPrev = []
 let clustersNew = []
 let checkCluster = []
+let snapshotCluster = []
+
 let cannon;
 let wall_left;
 let wall_right;
@@ -73,12 +76,14 @@ function check_collision(){
 
     let id = check_balls()
     if(id >= 0){
+        snapshotCluster = get_cluster(ballsDict.get(id).clusterId)
+        console.log("Snapshot cluster:",snapshotCluster)
         signals.push(new Signal(ballsDict.get(id)))
         signals.at(-1).propagate()
         cannon_ball.element.remove()
         cannon_ball = null;
         destroy_clusters();
-        //calculate_clusters()
+        calculate_clusters()
         /*
         for(let i = 0; i<balls.length;i++){
             if(balls[i] && balls[i].id === id){
@@ -215,35 +220,85 @@ function move_balls(){
         ball.move_down(1)
     }
 }
+
 function sort_compare(a,b){
     return a-b;
 }
+
 function destroy_clusters(){
-    for(let ball of ballsDict.values()){
+    let subclusters = []
+    for(let ball of snapshotCluster){
         if(ball && !ball.isMarked){
-            let clusterCheckSignal = new ClusterCheckSignal(ball)
-            clusterCheckSignal.propagate()
-            checkCluster.sort(sort_compare)
-            console.log("Check cluster: ",checkCluster)
-            compare_clusters(check_cluster_members())
-            checkCluster = []
+            let tempArr = []
+            let tallySignal = new ClusterTallySignal(ball,tempArr)
+            tallySignal.propagate(ball,tempArr)
+            subclusters.push(tempArr)
         }
+    }
+    if(subclusters.length<2)
+        return;
+    let save_cluster_index = compare_clusters(subclusters)
+    console.log(subclusters)
+    console.log("Save cluster", save_cluster_index)
+    for(let i = 0;i<subclusters.length;i++){
+        if(i===save_cluster_index){
+            continue;
+        }
+        else{
+            for(let ball of subclusters[i]){
+                if(ball){
+                    ball.color = "grey"
+                    ball.update_element_color();
+                    ballsDict.delete(ball.id)
+                }
+                
+            }
+        }
+
     }
     reset_marks()
 }
-function check_cluster_members(){
-    let checkId = checkCluster[0]
-    let missingBalls = []
-    for(let ball of ballsDict.values()){
-        if(ball.clusterId === checkId && !checkCluster.includes(ball.id)){
-            console.log("Cluster mismatch for cluster " + checkId)
-            missingBalls.push(ball)
+
+// Returns the index of the subcluster to not delete
+function compare_clusters(clusters){
+    let max_heights = []
+    for(let i = 0;i<clusters.length;i++){
+        let max_height = 9999;
+        for(let ball of clusters[i]){
+            if(ball.y<max_height)
+                max_height=ball.y   
         }
+        max_heights.push(max_height)
     }
-    if(missingBalls.length>1){
-        console.log("Missing: ", missingBalls)
+    let min = Math.min(max_heights)
+    let occurences = get_occurences(min,max_heights);
+    if(occurences.length===1)
+        return occurences[0]
+    else{
+        let temp = []
+        for(let index of occurences){
+            temp.push(clusters[index])
+        }
+        return compare_sizes(temp)
     }
-    return missingBalls
+}
+
+function compare_sizes(clusters) {
+    let biggest = 0
+    for(let i = 1;i<clusters.length;i++){
+        if(clusters[i].length>clusters[biggest].length)
+            biggest = 1;
+    }
+    return biggest;
+}
+
+function get_occurences(value,array){
+    let temp = []
+    for(let i = 0;i<array.length;i++){
+        if(array[i]===value)
+            temp.push(i)
+    }
+    return temp;
 }
 
 function get_cluster(clusterId){
@@ -253,10 +308,6 @@ function get_cluster(clusterId){
             clusterBalls.push(ball)
     }
     return clusterBalls;
-}
-
-function subtract_arrays(array1,array2){
-    return array1.filter(item => !array2.includes(item))
 }
 
 function delete_balls(balls){
@@ -270,43 +321,7 @@ function delete_balls(balls){
         */
     }
 }
-function compare_clusters(missingBalls){
-    if(missingBalls.length>0){
-        let clusterBalls = get_cluster(missingBalls[0].clusterId)
-        let remainingBalls = subtract_arrays(clusterBalls,missingBalls)
-        let peak_missing = get_cluster_peak(missingBalls);
-        let peak_remaining = get_cluster_peak(remainingBalls);
-        
-        if(peak_missing<peak_remaining){
-            delete_balls(remainingBalls)
-        }
-        else if (peak_missing>peak_remaining){
-            //Delete missing
-            delete_balls(missingBalls)
-        }
-        else if (peak_missing===peak_remaining){
-            if(remainingBalls.length>=missingBalls.length){
-                //Delete missing
-                delete_balls(missingBalls)
-            }
-            else{
-                //Delete remaining
-                delete_balls(remainingBalls)
-            }
-            
-        }
-    }
 
-    function get_cluster_peak(balls){
-        let peak = 9999;
-        for(let ball of balls){
-            if(ball.y<peak)
-                peak = ball.y
-
-        }
-        return peak;
-    }
-}
 
 function calculate_clusters() {
     let clusterId = 0;
