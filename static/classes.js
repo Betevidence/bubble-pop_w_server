@@ -216,3 +216,22 @@ class ClusterCheckSignal{
     }
   }
 }
+
+class ClusterTallySignal{
+  constructor(ball,array){
+    this.currentBall = ball;
+    this.array = array;
+  }
+  propagate(){
+    if(this.currentBall && !this.currentBall.isMarked){
+      this.currentBall.isMarked=true;
+      this.array.push(this.currentBall)
+      this.currentBall.adjacent.forEach((element) => {
+        if (element && !element.isMarked) {
+          let temp = new ClusterTallySignal(element,this.array)
+          temp.propagate()
+        }
+      });
+    }
+  }
+}
