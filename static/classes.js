@@ -167,8 +167,8 @@ class Signal {
         element.color == this.currentBall.color
       ) {
         element.isMarked = true;
-        signals.push(new Signal(element));
-        signals.at(-1).propagate();
+        let temp = new Signal(element)
+        temp.propagate()
       }
     });
     }
@@ -185,32 +185,13 @@ class ClusteringSignal {
   }
   propagate() {
     if(this.currentBall){
-      //currentCluster.push(this.currentBall.id)
       this.currentBall.isMarked = true;
       this.currentBall.element.textContent = this.currentBall.id + "-" + this.clusterId
       this.currentBall.clusterId = this.clusterId;
       this.currentBall.adjacent.forEach((element) => {
         if (element && !element.isMarked) {
-          clusterSignals.push(new ClusteringSignal(element,this.clusterId))
-          clusterSignals.at(-1).propagate()
-        }
-      });
-    }
-  }
-}
-
-class ClusterCheckSignal{
-  constructor(ball){
-    this.currentBall = ball;
-  }
-  propagate() {
-    if(this.currentBall){
-      this.currentBall.isMarked = true;
-      checkCluster.push(this.currentBall.id)
-      this.currentBall.adjacent.forEach((element) => {
-        if (element && !element.isMarked) {
-          clusterCheckSignals.push(new ClusterCheckSignal(element))
-          clusterCheckSignals.at(-1).propagate()
+          let temp = new ClusteringSignal(element,this.clusterId)
+          temp.propagate()
         }
       });
     }

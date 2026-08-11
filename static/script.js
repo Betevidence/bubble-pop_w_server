@@ -3,14 +3,7 @@ let deg = 0;
 let center;
 let balls = []
 let ballsDict = new Map()
-let signals = []
-let clusterSignals = []
-let clusterCheckSignals = []
 
-let currentCluster = []
-let clustersPrev = []
-let clustersNew = []
-let checkCluster = []
 let snapshotCluster = []
 
 let cannon;
@@ -78,25 +71,12 @@ function check_collision(){
     if(id >= 0){
         snapshotCluster = get_cluster(ballsDict.get(id).clusterId)
         console.log("Snapshot cluster:",snapshotCluster)
-        signals.push(new Signal(ballsDict.get(id)))
-        signals.at(-1).propagate()
+        let startSignal = new Signal(ballsDict.get(id))
+        startSignal.propagate()
         cannon_ball.element.remove()
         cannon_ball = null;
         destroy_clusters();
         calculate_clusters()
-        /*
-        for(let i = 0; i<balls.length;i++){
-            if(balls[i] && balls[i].id === id){
-                clustersPrev = calculate_clusters()
-                signals.push(new Signal(balls[i]))
-                signals.at(-1).propagate()
-                cannon_ball.element.remove()
-                cannon_ball = null;
-                clustersNew = calculate_clusters()
-                destroy_clusters();
-            }
-        }
-        */
     }
     function check_balls() {
         if(cannon_ball){
@@ -164,21 +144,15 @@ function generate_balls(){
             ballsDict.set(id,new_ball)
             if(noise<COLOR_GROUP_BASE)
                 ballsDict.get(id).color="red"
-                //balls[id].color="red"
             if(noise>COLOR_GROUP_BASE && noise<COLOR_GROUP_BASE+COLOR_GROUP_OFFSET)
                 ballsDict.get(id).color="blue"
-                //balls[id].color="blue"
             if(noise>COLOR_GROUP_BASE+COLOR_GROUP_OFFSET)
                 ballsDict.get(id).color="green"
-                //balls[id].color="green"
             ballsDict.get(id).x = ball_x
             ballsDict.get(id).y = ball_y
 
-            //balls[id].x = ball_x;
-            //balls[id].y = ball_y;
-            
             ballsDict.get(id).update_center()
-            //balls[id].update_center();
+            
             id++;
             //console.log(balls[id].center_x,balls[id].center_y)
         }
@@ -189,13 +163,6 @@ function generate_balls(){
         ball.element.textContent = ball.id + ""
         document.body.appendChild(ball.element)
     }
-    /*
-    for (ball of balls){
-        ball.element = ball.create_element(["ball"])
-        ball.element.textContent = ball.id + ""
-        document.body.appendChild(ball.element)
-    }
-    */
 }
 /**
  * Group balls based on distance
@@ -210,7 +177,6 @@ function group_balls(){
         }
         //console.log("Ball " + prime_ball.id + " has neighbors")
         //for(neighbor of prime_ball.adjacent)
-          //      console.log(neighbor.id)
         //console.log("\n")
     }
 }
@@ -315,10 +281,6 @@ function delete_balls(balls){
         ball.color="grey"
         ball.update_element_color()
         ballsDict.delete(ball.id)
-        /* 
-        ball.element.remove()
-        ballsDict.delete(ball.id)
-        */
     }
 }
 
@@ -330,26 +292,7 @@ function calculate_clusters() {
             let clusterSignal = new ClusteringSignal(ball,clusterId)
             clusterSignal.propagate()
             clusterId++;
-            //clusters.push(currentCluster)
-            //currentCluster = [];
         }
     }
     reset_marks();
 }
-/*
-Ska alltså göra så att cannonen riktas mot musen
-Subtrahera pekarens koordinater med cannonens koordinater -> gör så att cannonen blir 0,0
-*/
-/*
-function rotate_cannon(event){
-    let pos_x = event.x - center.x
-    let pos_y = event.y - center.y
-    let hypo = get_hypo(pos_x,pos_y,0,0);
-    pos_x/=hypo;
-    pos_y/=hypo;
-    let tan_deg = pos_y/pos_x;
-    let deg = Math.atan(tan_deg) * (180/Math.PI)
-    
-    temp_div.style.transform = 'rotate(' + deg + 'deg)';
-}
-*/
