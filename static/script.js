@@ -6,6 +6,9 @@ let gameObjects = {
     balls: [],
 }
 
+/**
+ * Map. Key: Ball.id. Value: Ball
+ */
 let ballsDict = new Map()
 let snapshotCluster = []
 
@@ -28,46 +31,60 @@ function init_objects(){
     setInterval(check_collision, DETECTION_FREQUENCY);
     calculate_clusters();
 }
+
+/**
+ * Set isMarked for all balls to FALSE
+ */
 function reset_marks(){
     for(let ball of ballsDict.values()){
-        if(ball)
+        if(ball && ball.isMarked === true)
             ball.isMarked = false;
     }
 }
+
+/**
+ * Returns the distance between two points.
+ * @param {number} x1 
+ * @param {number} y1 
+ * @param {number} x2 
+ * @param {number} y2 
+ * @returns {number} Distance
+ */
 function get_hypo(x1,y1,x2,y2){
     let opposite = Math.abs(y2-y1);
     let adjacent = Math.abs(x2-x1);
     return Math.sqrt(Math.pow(opposite,2) + Math.pow(adjacent,2))
 }
 
-function get_center(element){
-    let point = {
-        x: 0,
-        y: 0,
-    }
-    let box = element.getBoundingClientRect()
-    point.x = box.left + (box.width/2)
-    point.y = box.top + (box.height/2)
-    return point
-}
-
-function collision_sphere(sphere1,sphere2){
-    let radius1 = sphere1.width/2;
-    let radius2 = sphere2.width/2;
-    let distance = get_hypo(sphere1.x,sphere1.y,sphere2.x,sphere2.y)
+/**
+ * Check if 2 circles are in contact.
+ * Used to check collision between ball/cannon_ball
+ * @param {BaseObject} circle1 
+ * @param {BaseObject} circle2 
+ * @returns TRUE or FALSE
+ */
+function collision_circle(circle1,circle2){
+    let radius1 = circle1.width/2;
+    let radius2 = circle2.width/2;
+    let distance = get_hypo(circle1.x,circle1.y,circle2.x,circle2.y)
     if(radius1+radius2>=distance)
         return true
     else
         return false
 }
+
+/**
+ * Main function to check collision.
+ */
 function check_collision(){
+    // First: Collision with walls
     if(check_walls()){
-        //redirect
-        //console.log((cannon_ball.direction*180)/Math.PI)
         gameObjects.cannon_ball.direction *= -1
         gameObjects.cannon_ball.calc_change()
     }
 
+    // Second: Collsion with balls. id of collided ball is returned.
+    // Create snapshotCluster to calculate what balls should be deleted when split clusters are created
     let id = check_balls()
     if(id >= 0){
         snapshotCluster = get_cluster(ballsDict.get(id).clusterId)
@@ -79,10 +96,14 @@ function check_collision(){
         destroy_clusters();
         calculate_clusters()
     }
+
+    /**
+     * Returns id of ball in the collision
+     */
     function check_balls() {
         if(gameObjects.cannon_ball){
             for (ball of ballsDict.values()){
-                if(ball && collision_sphere(gameObjects.cannon_ball,ball)){
+                if(ball && collision_circle(gameObjects.cannon_ball,ball)){
                     return ball.id
                 }
             }
@@ -93,19 +114,18 @@ function check_collision(){
 
     function check_walls(){
         if(gameObjects.cannon_ball){
-            if(gameObjects.cannon_ball.x<=gameObjects.wall_left.x+gameObjects.wall_left.width){
-                console.log("TRÄFF")
+            if(gameObjects.cannon_ball.x<=gameObjects.wall_left.x+gameObjects.wall_left.width)
                 return true;
-            }
-            else if(gameObjects.cannon_ball.x+gameObjects.cannon_ball.width>=gameObjects.wall_right.x){
-                console.log("TRÄFF")
+            else if(gameObjects.cannon_ball.x+gameObjects.cannon_ball.width>=gameObjects.wall_right.x)
                 return true;
-            }
             return false;
         }
     }
 }
 
+/**
+ * Create left and right walls
+ */
 function generate_walls(){
     gameObjects.wall_left = get_wall(WALL_LEFT_X,WALL_Y)
     gameObjects.wall_right = get_wall(WALL_LEFT_X + WALL_RIGHT_OFFSET_X,WALL_Y)
@@ -166,7 +186,7 @@ function generate_balls(){
     }
 }
 /**
- * Group balls based on distance
+ * Calculates which balls are neighbors. Neighbors are stored in in "adjacent" in Ball.
  */
 function group_balls(){
     for (let prime_ball of ballsDict.values()){
@@ -176,9 +196,6 @@ function group_balls(){
                 prime_ball.adjacent.push(sec_ball)
             }
         }
-        //console.log("Ball " + prime_ball.id + " has neighbors")
-        //for(neighbor of prime_ball.adjacent)
-        //console.log("\n")
     }
 }
 
