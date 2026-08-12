@@ -1,32 +1,33 @@
-let temp_div;
-let deg = 0;
-let center;
-let balls = []
-let ballsDict = new Map()
+let gameObjects = {
+    cannon: null,
+    wall_left: null,
+    wall_right: null,
+    cannon_ball: null,
+    balls: [],
+}
 
+let ballsDict = new Map()
 let snapshotCluster = []
 
-let cannon;
-let wall_left;
-let wall_right;
-let cannon_ball;
 window.addEventListener("load",()=>{
-    cannon = new Cannon();
-    cannon.element = cannon.create_element(["cannon"])
-    cannon.update_element_position()
-    cannon.element.classList.add("cannon");
-    document.body.appendChild(cannon.element);
-    window.addEventListener("mousemove",cannon.rotation)
-    window.addEventListener("click",cannon.shoot)
-    generate_balls();
-    console.log(balls)
-    generate_walls();
-    group_balls();
-    move_balls();
-    setInterval(check_collision, DETECTION_FREQUENCY);
-    calculate_clusters();
+   init_objects()
+   move_balls();
 })
 
+function init_objects(){
+    gameObjects.cannon = new Cannon();
+    gameObjects.cannon.element = gameObjects.cannon.create_element(["cannon"])
+    gameObjects.cannon.update_element_position()
+    gameObjects.cannon.element.classList.add("cannon");
+    document.body.appendChild(gameObjects.cannon.element);
+    window.addEventListener("mousemove",gameObjects.cannon.rotation)
+    window.addEventListener("click",gameObjects.cannon.shoot)
+    generate_balls()
+    group_balls()
+    generate_walls()
+    setInterval(check_collision, DETECTION_FREQUENCY);
+    calculate_clusters();
+}
 function reset_marks(){
     for(let ball of ballsDict.values()){
         if(ball)
@@ -63,8 +64,8 @@ function check_collision(){
     if(check_walls()){
         //redirect
         //console.log((cannon_ball.direction*180)/Math.PI)
-        cannon_ball.direction *= -1
-        cannon_ball.calc_change()
+        gameObjects.cannon_ball.direction *= -1
+        gameObjects.cannon_ball.calc_change()
     }
 
     let id = check_balls()
@@ -73,15 +74,15 @@ function check_collision(){
         console.log("Snapshot cluster:",snapshotCluster)
         let startSignal = new Signal(ballsDict.get(id))
         startSignal.propagate()
-        cannon_ball.element.remove()
-        cannon_ball = null;
+        gameObjects.cannon_ball.element.remove()
+        gameObjects.cannon_ball = null;
         destroy_clusters();
         calculate_clusters()
     }
     function check_balls() {
-        if(cannon_ball){
+        if(gameObjects.cannon_ball){
             for (ball of ballsDict.values()){
-                if(ball && collision_sphere(cannon_ball,ball)){
+                if(ball && collision_sphere(gameObjects.cannon_ball,ball)){
                     return ball.id
                 }
             }
@@ -91,12 +92,12 @@ function check_collision(){
     }
 
     function check_walls(){
-        if(cannon_ball){
-            if(cannon_ball.x<=wall_left.x+wall_left.width){
+        if(gameObjects.cannon_ball){
+            if(gameObjects.cannon_ball.x<=gameObjects.wall_left.x+gameObjects.wall_left.width){
                 console.log("TRÄFF")
                 return true;
             }
-            else if(cannon_ball.x+cannon_ball.width>=wall_right.x){
+            else if(gameObjects.cannon_ball.x+gameObjects.cannon_ball.width>=gameObjects.wall_right.x){
                 console.log("TRÄFF")
                 return true;
             }
@@ -106,11 +107,11 @@ function check_collision(){
 }
 
 function generate_walls(){
-    wall_left = get_wall(WALL_LEFT_X,WALL_Y)
-    wall_right = get_wall(WALL_LEFT_X + WALL_RIGHT_OFFSET_X,WALL_Y)
+    gameObjects.wall_left = get_wall(WALL_LEFT_X,WALL_Y)
+    gameObjects.wall_right = get_wall(WALL_LEFT_X + WALL_RIGHT_OFFSET_X,WALL_Y)
 
-    document.body.appendChild(wall_left.element)
-    document.body.appendChild(wall_right.element)
+    document.body.appendChild(gameObjects.wall_left.element)
+    document.body.appendChild(gameObjects.wall_right.element)
 
     function get_wall(x,y) {
         let temp = new BaseObject()
@@ -140,7 +141,7 @@ function generate_balls(){
             if(noise>0.1)
                 continue;
             let new_ball = new Ball(id)
-            balls.push(new_ball);
+            gameObjects.balls.push(new_ball);
             ballsDict.set(id,new_ball)
             if(noise<COLOR_GROUP_BASE)
                 ballsDict.get(id).color="red"
