@@ -79,7 +79,7 @@ class Ball extends BaseObject {
         this.element.style.top = this.y + "px";
         moved += rate;
       } else clearInterval(interval);
-    }, 50);
+    }, 25);
 
     this.update_center();
   }
@@ -87,15 +87,18 @@ class Ball extends BaseObject {
   death_animation(){
     let image = document.createElement("img");
     image.classList.add("ball")
+    image.style.filter = "hue-rotate(" + this.color + ")"
     let k = 1;
     let timer = setInterval(animation,30);
     image.style.top = this.y + "px";
     image.style.left = this.x - 60 + "px";
     document.body.appendChild(image)
+    let random = Math.round((Math.random()*4)+1)
     function animation(){
         let k_string = String(k).padStart(2,'0')
         if(k>=0){
-            image.src = "static/images/1/" + "00" + k_string + ".png"
+            image.src = "static/images/" + random + "/" + "00" + k_string + ".png"
+            console.log(image.src)
         }
         if(k>19){
             image.remove()
