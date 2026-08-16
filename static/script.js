@@ -6,15 +6,21 @@ let gameObjects = {
     balls: [],
 }
 
+const Colors = Object.freeze({
+    RED: {name: "red", value: "0deg"},
+    BLUE: {name: "blue", value: "270deg"},
+    GREEN: {name: "green", value: "140deg"}
+})
 /**
  * Map. Key: Ball.id. Value: Ball
  */
 let ballsDict = new Map()
 let snapshotCluster = []
+let ball_id_counter = 0;
+let row_counter = 0;
 
 window.addEventListener("load",()=>{
-   init_objects()
-   move_balls();
+   init_objects()   
 })
 
 function init_objects(){
@@ -25,13 +31,29 @@ function init_objects(){
     document.body.appendChild(gameObjects.cannon.element);
     window.addEventListener("mousemove",gameObjects.cannon.rotation)
     window.addEventListener("click",gameObjects.cannon.shoot)
-    generate_balls()
+    generate_balls2()
+    next()
     group_balls()
     generate_walls()
     setInterval(check_collision, DETECTION_FREQUENCY);
     calculate_clusters();
+    let img = document.createElement("img")
+    img.src = "../static/images/ball.png"
+    img.style.width = "50px"
+    document.body.appendChild(img)
 }
 
+function next() {
+    for(let i = ball_id_counter-7;i<ball_id_counter;i++){
+        if(ballsDict.get(i))
+            ballsDict.get(i).isKillable = true;
+    }
+    move_balls()
+    generate_balls2()
+    group_balls()
+    calculate_clusters()
+    //console.log(gameObjects.balls)
+}
 /**
  * Set isMarked for all balls to FALSE
  */
@@ -88,13 +110,14 @@ function check_collision(){
     let id = check_balls()
     if(id >= 0){
         snapshotCluster = get_cluster(ballsDict.get(id).clusterId)
-        console.log("Snapshot cluster:",snapshotCluster)
+        //console.log("Snapshot cluster:",snapshotCluster)
         let startSignal = new Signal(ballsDict.get(id))
         startSignal.propagate()
         gameObjects.cannon_ball.element.remove()
         gameObjects.cannon_ball = null;
         destroy_clusters();
-        calculate_clusters()
+        calculate_clusters();
+        next()
     }
 
     /**
@@ -188,12 +211,17 @@ function generate_balls(){
 /**
  * Calculates which balls are neighbors. Neighbors are stored in in "adjacent" in Ball.
  */
-function group_balls(){
+function group_balls(){ //TODO: This is not working properly with continous creation, next fix
     for (let prime_ball of ballsDict.values()){
+        if(!prime_ball.isKillable)
+            break;
         for(let sec_ball of ballsDict.values()){
-            let distance = get_hypo(prime_ball.center_x,prime_ball.center_y,sec_ball.center_x,sec_ball.center_y)
-            if( distance > 0 && distance < 55){
-                prime_ball.adjacent.push(sec_ball)
+            if(sec_ball.isKillable){
+                let distance = get_hypo(prime_ball.center_x,prime_ball.center_y,sec_ball.center_x,sec_ball.center_y)
+                if( distance > 0 && distance < 55){
+                    //console.log(prime_ball,sec_ball)
+                    prime_ball.adjacent.push(sec_ball)
+                }
             }
         }
     }
@@ -222,17 +250,21 @@ function destroy_clusters(){
     if(subclusters.length<2)
         return;
     let save_cluster_index = compare_clusters(subclusters)
-    console.log(subclusters)
-    console.log("Save cluster", save_cluster_index)
+    //console.log(subclusters)
+    //console.log("Save cluster", save_cluster_index)
     for(let i = 0;i<subclusters.length;i++){
         if(i===save_cluster_index){
             continue;
         }
         else{
             for(let ball of subclusters[i]){
-                if(ball){
+                if(ball && ball.isKillable){
+                    /*
                     ball.color = "grey"
                     ball.update_element_color();
+                    */
+                    ball.death_animation()
+                    ball.element.remove()
                     ballsDict.delete(ball.id)
                 }
                 
@@ -294,13 +326,6 @@ function get_cluster(clusterId){
     return clusterBalls;
 }
 
-function delete_balls(balls){
-    for(let ball of balls){
-        ball.color="grey"
-        ball.update_element_color()
-        ballsDict.delete(ball.id)
-    }
-}
 
 
 function calculate_clusters() {
@@ -313,4 +338,70 @@ function calculate_clusters() {
         }
     }
     reset_marks();
+}
+/* 
+Generate 1 row of balls at a time
+Use virtual coordinates to interact with noise
+*/
+function generate_balls2(){
+     let count = 7
+     for (let i = 0;i<count;i++){
+        let id = ball_id_counter;
+        let ball_y = CREATION_Y + (BALL_HEIGHT - 5);
+        let ball_x;
+        if(row_counter % 2 == 0)
+            ball_x = CREATION_X + BALL_WIDTH * i
+        else 
+            ball_x = CREATION_X + (BALL_WIDTH/2) + (BALL_WIDTH) * i
+        let noise = perlin.get((ball_x*row_counter)/100,(ball_y*row_counter)/100)
+        if(noise>0.1)
+            continue;
+        let new_ball = new Ball(id)
+        gameObjects.balls.push(new_ball);
+        ballsDict.set(id,new_ball)
+        if(noise<COLOR_GROUP_BASE)
+            ballsDict.get(id).color=Colors.BLUE.value
+        if(noise>COLOR_GROUP_BASE && noise<COLOR_GROUP_BASE+COLOR_GROUP_OFFSET)
+            ballsDict.get(id).color=Colors.RED.value
+        if(noise>COLOR_GROUP_BASE+COLOR_GROUP_OFFSET)
+            ballsDict.get(id).color=Colors.GREEN.value
+        ballsDict.get(id).x = ball_x
+        ballsDict.get(id).y = ball_y
+
+        ballsDict.get(id).update_center()
+        ballsDict.get(id).element = ballsDict.get(id).create_element(["ball"])
+        ballsDict.get(id).element.textContent = id + ""
+        document.body.appendChild(ballsDict.get(id).element)
+        
+        ball_id_counter++;
+        //console.log(balls[id].center_x,balls[id].center_y)
+    }
+    row_counter++;
+
+    for(let i = ball_id_counter-(count);i<ball_id_counter;i++){
+        if(ballsDict.get(i)){
+           
+        }
+    }
+}
+
+let k = 1;
+function animation_test(){
+    let image = document.createElement("img");
+    image.setAttribute("id","anim")
+    image.classList.add("ball")
+    setInterval(animate,30);
+    document.body.appendChild(image)
+
+}
+
+function animate(){
+    k_string = String(k).padStart(2,'0')
+    if(k>=0){
+        document.getElementById("anim").src = "static/images/1/" + "00" + k_string + ".png"
+    }
+    if(k>19){
+        k=0;
+    }
+    k++;
 }

@@ -28,6 +28,7 @@ class BaseObject {
   update_element_color(){
     this.element.style.backgroundColor = this.color;
   }
+  
   create_element(classes) {
     let temp = document.createElement("div");
     for (let classname of classes) {
@@ -49,9 +50,24 @@ class Ball extends BaseObject {
     this.clusterId;
     this.width = BALL_WIDTH;
     this.height = BALL_HEIGHT;
-    this.color = "red";
-    this.isMarked = null;
+    this.color = "0deg"
+    this.isMarked = false;
+    this.isKillable = false;
     this.adjacent = [];
+
+  }
+  create_element(classes) {
+    let temp = document.createElement("img");
+    for (let classname of classes) {
+      temp.classList.add(classname);
+    }
+    temp.style.filter = "hue-rotate(" + this.color + ")"
+    temp.style.width = this.width + "px";
+    temp.style.height = this.height + "px";
+    temp.style.top = this.y + "px";
+    temp.style.left = this.x + "px";
+    temp.src = "../static/images/ball16.png"
+    return temp;
   }
 
   move_down(steps) {
@@ -66,6 +82,28 @@ class Ball extends BaseObject {
     }, 50);
 
     this.update_center();
+  }
+
+  death_animation(){
+    let image = document.createElement("img");
+    image.classList.add("ball")
+    let k = 1;
+    let timer = setInterval(animation,30);
+    image.style.top = this.y + "px";
+    image.style.left = this.x - 60 + "px";
+    document.body.appendChild(image)
+    function animation(){
+        let k_string = String(k).padStart(2,'0')
+        if(k>=0){
+            image.src = "static/images/1/" + "00" + k_string + ".png"
+        }
+        if(k>19){
+            image.remove()
+            clearInterval(timer)
+        }
+        k++;
+
+    }
   }
 }
 
@@ -164,17 +202,24 @@ class Signal {
       if (
         element &&
         !element.isMarked &&
+        element.isKillable &&
         element.color == this.currentBall.color
       ) {
         element.isMarked = true;
         let temp = new Signal(element)
-        temp.propagate()
+        setTimeout(() => {
+          temp.propagate()
+        }, 50);
       }
     });
     }
-  
-    ballsDict.get(this.currentBall.id).element.remove();
-    ballsDict.delete(this.currentBall.id)
+    
+    if(ballsDict.get(this.currentBall.id).isKillable){
+      ballsDict.get(this.currentBall.id).death_animation()
+      ballsDict.get(this.currentBall.id).element.remove();
+      ballsDict.delete(this.currentBall.id)
+
+    }
   }
 }
 
@@ -184,7 +229,7 @@ class ClusteringSignal {
     this.clusterId = clusterId
   }
   propagate() {
-    if(this.currentBall){
+    if(this.currentBall && this.currentBall.isKillable){
       this.currentBall.isMarked = true;
       this.currentBall.element.textContent = this.currentBall.id + "-" + this.clusterId
       this.currentBall.clusterId = this.clusterId;
