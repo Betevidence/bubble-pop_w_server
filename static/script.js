@@ -383,23 +383,3 @@ function generate_balls2(){
     }
 }
 
-let k = 1;
-function animation_test(){
-    let image = document.createElement("img");
-    image.setAttribute("id","anim")
-    image.classList.add("ball")
-    setInterval(animate,30);
-    document.body.appendChild(image)
-
-}
-
-function animate(){
-    k_string = String(k).padStart(2,'0')
-    if(k>=0){
-        document.getElementById("anim").src = "static/images/1/" + "00" + k_string + ".png"
-    }
-    if(k>19){
-        k=0;
-    }
-    k++;
-}
