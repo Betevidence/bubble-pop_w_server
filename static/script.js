@@ -3,7 +3,6 @@ let gameObjects = {
     wall_left: null,
     wall_right: null,
     cannon_ball: null,
-    balls: [],
 }
 
 const Colors = Object.freeze({
@@ -184,7 +183,6 @@ function generate_balls(){
             if(noise>0.1)
                 continue;
             let new_ball = new Ball(id)
-            gameObjects.balls.push(new_ball);
             ballsDict.set(id,new_ball)
             if(noise<COLOR_GROUP_BASE)
                 ballsDict.get(id).color="red"
