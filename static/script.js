@@ -17,6 +17,8 @@ let ballsDict = new Map()
 let snapshotCluster = []
 let ball_id_counter = 0;
 let row_counter = 0;
+let cluster_id_counter = 0;
+let new_balls = [] // Stores references to balls in the recently created row
 
 window.addEventListener("load",()=>{
    init_objects()   
@@ -32,31 +34,39 @@ function init_objects(){
     window.addEventListener("click",gameObjects.cannon.shoot)
     generate_balls2()
     next()
-    group_balls()
     generate_walls()
     setInterval(check_collision, DETECTION_FREQUENCY);
-    calculate_clusters();
     let img = document.createElement("img")
     img.src = "../static/images/ball.png"
     img.style.width = "50px"
     document.body.appendChild(img)
 }
 
-function next() {
+async function next() {
+    for(let ball of new_balls){
+        ball.isKillable = true;
+    }
+    /* 
     for(let i = ball_id_counter-7;i<ball_id_counter;i++){
         if(ballsDict.get(i))
             ballsDict.get(i).isKillable = true;
     }
+    */
+   setTimeout(() => {
     move_balls()
-    generate_balls2()
-    group_balls()
-    calculate_clusters()
-    //console.log(gameObjects.balls)
+   }, 50);
+    setTimeout(() => {
+        generate_balls2()
+        group_balls()
+        calculate_clusters()
+    }, 50);
+    
+    console.log(ballsDict.values())
 }
 /**
  * Set isMarked for all balls to FALSE
  */
-function reset_marks(){
+async function reset_marks(){
     for(let ball of ballsDict.values()){
         if(ball && ball.isMarked === true)
             ball.isMarked = false;
@@ -97,7 +107,7 @@ function collision_circle(circle1,circle2){
 /**
  * Main function to check collision.
  */
-function check_collision(){
+async function check_collision(){
     // First: Collision with walls
     if(check_walls()){
         gameObjects.cannon_ball.direction *= -1
@@ -111,13 +121,15 @@ function check_collision(){
         snapshotCluster = get_cluster(ballsDict.get(id).clusterId)
         //console.log("Snapshot cluster:",snapshotCluster)
         let startSignal = new Signal(ballsDict.get(id))
-        startSignal.propagate()
+        await startSignal.propagate()
         gameObjects.cannon_ball.element.remove()
         gameObjects.cannon_ball = null;
-        destroy_clusters();
-        calculate_clusters();
-        next()
+        await destroy_clusters();
+        setTimeout(() => {
+            next()
+        }, 50);
     }
+
 
     /**
      * Returns id of ball in the collision
@@ -209,15 +221,17 @@ function generate_balls(){
 /**
  * Calculates which balls are neighbors. Neighbors are stored in in "adjacent" in Ball.
  */
-function group_balls(){ //TODO: This is not working properly with continous creation, next fix
+async function group_balls(){ //TODO: This is not working properly with continous creation, next fix
     for (let prime_ball of ballsDict.values()){
-        if(!prime_ball.isKillable)
-            break;
+        if(!prime_ball)
+            continue;
+        else if(!prime_ball.isKillable)
+            continue;
+        prime_ball.adjacent = [];
         for(let sec_ball of ballsDict.values()){
-            if(sec_ball.isKillable){
+            if(sec_ball.isKillable && prime_ball !== sec_ball){
                 let distance = get_hypo(prime_ball.center_x,prime_ball.center_y,sec_ball.center_x,sec_ball.center_y)
                 if( distance > 0 && distance < 55){
-                    //console.log(prime_ball,sec_ball)
                     prime_ball.adjacent.push(sec_ball)
                 }
             }
@@ -235,21 +249,22 @@ function sort_compare(a,b){
     return a-b;
 }
 
-function destroy_clusters(){
+async function destroy_clusters(){
     let subclusters = []
     for(let ball of snapshotCluster){
         if(ball && !ball.isMarked){
             let tempArr = []
             let tallySignal = new ClusterTallySignal(ball,tempArr)
-            tallySignal.propagate(ball,tempArr)
+            await tallySignal.propagate(ball,tempArr)
             subclusters.push(tempArr)
         }
     }
+    await reset_marks()
     if(subclusters.length<2)
         return;
     let save_cluster_index = compare_clusters(subclusters)
-    //console.log(subclusters)
-    //console.log("Save cluster", save_cluster_index)
+    console.log(subclusters)
+    console.log("Save cluster", save_cluster_index)
     for(let i = 0;i<subclusters.length;i++){
         if(i===save_cluster_index){
             continue;
@@ -270,7 +285,6 @@ function destroy_clusters(){
         }
 
     }
-    reset_marks()
 }
 
 // Returns the index of the subcluster to not delete
@@ -325,14 +339,12 @@ function get_cluster(clusterId){
 }
 
 
-
-function calculate_clusters() {
-    let clusterId = 0;
+async function calculate_clusters() {
     for(let ball of ballsDict.values()){
         if (ball && !ball.isMarked){
-            let clusterSignal = new ClusteringSignal(ball,clusterId)
-            clusterSignal.propagate()
-            clusterId++;
+            let clusterSignal = new ClusteringSignal(ball,cluster_id_counter)
+            await clusterSignal.propagate()
+            cluster_id_counter++;
         }
     }
     reset_marks();
@@ -343,9 +355,10 @@ Use virtual coordinates to interact with noise
 */
 function generate_balls2(){
      let count = 7
+     new_balls = []
      for (let i = 0;i<count;i++){
         let id = ball_id_counter;
-        let ball_y = CREATION_Y + (BALL_HEIGHT - 5);
+        let ball_y = CREATION_Y + (BALL_HEIGHT - 10);
         let ball_x;
         if(row_counter % 2 == 0)
             ball_x = CREATION_X + BALL_WIDTH * i
@@ -355,8 +368,8 @@ function generate_balls2(){
         if(noise>0.1)
             continue;
         let new_ball = new Ball(id)
-        gameObjects.balls.push(new_ball);
         ballsDict.set(id,new_ball)
+        new_balls.push(new_ball);
         if(noise<COLOR_GROUP_BASE)
             ballsDict.get(id).color=Colors.BLUE.value
         if(noise>COLOR_GROUP_BASE && noise<COLOR_GROUP_BASE+COLOR_GROUP_OFFSET)

@@ -81,7 +81,7 @@ class Ball extends BaseObject {
     let moved = 0;
     let rate = 3;
     let interval = setInterval(() => {
-      if (moved < 50 * steps) {
+      if (moved < 45 * steps) {
         this.y += rate;
         this.element.style.top = this.y + "px";
         moved += rate;
@@ -105,7 +105,6 @@ class Ball extends BaseObject {
         let k_string = String(k).padStart(2,'0')
         if(k>=0){
             image.src = "static/images/" + random + "/" + "00" + k_string + ".png"
-            console.log(image.src)
         }
         if(k>19){
             image.remove()
