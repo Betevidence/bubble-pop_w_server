@@ -19,6 +19,11 @@
     position: absolute;
 }
 
+.ballDebug{
+    background-color: red;
+    border-radius: 50px;
+}
+
 img { 
     image-rendering: optimizeSpeed;             /* STOP SMOOTHING, GIVE ME SPEED  */
     image-rendering: -moz-crisp-edges;          /* Firefox                        */

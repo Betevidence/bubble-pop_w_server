@@ -57,16 +57,23 @@ class Ball extends BaseObject {
 
   }
   create_element(classes) {
-    let temp = document.createElement("img");
-    for (let classname of classes) {
-      temp.classList.add(classname);
+    let temp;
+    if(DEBUG){
+      temp = document.createElement("div")
+      temp.classList.add("ballDebug")
+    }
+    else{
+      temp = document.createElement("img");
+      temp.src = "../static/images/ball16.png"
     }
     temp.style.filter = "hue-rotate(" + this.color + ")"
     temp.style.width = this.width + "px";
     temp.style.height = this.height + "px";
     temp.style.top = this.y + "px";
     temp.style.left = this.x + "px";
-    temp.src = "../static/images/ball16.png"
+    for (let classname of classes) {
+      temp.classList.add(classname);
+    }
     return temp;
   }
 
