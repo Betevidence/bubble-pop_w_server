@@ -205,23 +205,23 @@ class Signal {
     this.currentBall = ball;
   }
 
-  propagate() {
+  async propagate() {
     this.currentBall.isMarked = true;
     if(this.currentBall.adjacent){
-      this.currentBall.adjacent.forEach((element) => {
-      if (
-        element &&
-        !element.isMarked &&
-        element.isKillable &&
-        element.color == this.currentBall.color
-      ) {
-        element.isMarked = true;
-        let temp = new Signal(element)
-        setTimeout(() => {
-          temp.propagate()
-        }, 50);
+      for(let element of this.currentBall.adjacent){
+        if (
+          element &&
+          !element.isMarked &&
+          element.isKillable &&
+          element.color == this.currentBall.color
+        ) {
+          element.isMarked = true;
+          let temp = new Signal(element)
+          await setTimeout(() => {
+            temp.propagate()
+          }, 50);
+        }
       }
-    });
     }
     
     if(ballsDict.get(this.currentBall.id).isKillable){
@@ -238,17 +238,17 @@ class ClusteringSignal {
     this.currentBall = ball;
     this.clusterId = clusterId
   }
-  propagate() {
+  async propagate() {
     if(this.currentBall && this.currentBall.isKillable){
       this.currentBall.isMarked = true;
       this.currentBall.element.textContent = this.currentBall.id + "-" + this.clusterId
       this.currentBall.clusterId = this.clusterId;
-      this.currentBall.adjacent.forEach((element) => {
+      for(let element of this.currentBall.adjacent){
         if (element && !element.isMarked) {
           let temp = new ClusteringSignal(element,this.clusterId)
-          temp.propagate()
+          await temp.propagate()
         }
-      });
+      }
     }
   }
 }
@@ -258,16 +258,16 @@ class ClusterTallySignal{
     this.currentBall = ball;
     this.array = array;
   }
-  propagate(){
+  async propagate(){
     if(this.currentBall && !this.currentBall.isMarked){
       this.currentBall.isMarked=true;
       this.array.push(this.currentBall)
-      this.currentBall.adjacent.forEach((element) => {
+      for(let element of this.currentBall.adjacent){
         if (element && !element.isMarked) {
           let temp = new ClusterTallySignal(element,this.array)
-          temp.propagate()
+          await temp.propagate()
         }
-      });
+      }
     }
   }
 }
