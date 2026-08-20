@@ -287,7 +287,13 @@ async function destroy_clusters(){
     }
 }
 
-// Returns the index of the subcluster to not delete
+/**
+ * Returns the index of the subcluster to not delete.
+ * First compares max height.
+ * If max heights are equal, cluster size is used.
+ * @param {*} clusters
+ * @returns 
+ */
 function compare_clusters(clusters){
     let max_heights = []
     for(let i = 0;i<clusters.length;i++){
@@ -298,26 +304,22 @@ function compare_clusters(clusters){
         }
         max_heights.push(max_height)
     }
-    let min = Math.min(max_heights)
+    let min = Math.min(...max_heights)
     let occurences = get_occurences(min,max_heights);
+    console.log("occ",occurences)
     if(occurences.length===1)
         return occurences[0]
     else{
         let temp = []
         for(let index of occurences){
+            clusters[index].push(index);
             temp.push(clusters[index])
-        }
-        return compare_sizes(temp)
-    }
-}
+            console.log(temp)
+            }
+        temp.sort((a,b) => b.length - a.length);
+        return temp[0][temp.length-1]
 
-function compare_sizes(clusters) {
-    let biggest = 0
-    for(let i = 1;i<clusters.length;i++){
-        if(clusters[i].length>clusters[biggest].length)
-            biggest = 1;
     }
-    return biggest;
 }
 
 function get_occurences(value,array){
