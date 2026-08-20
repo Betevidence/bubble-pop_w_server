@@ -216,17 +216,18 @@ class Signal {
         ) {
           element.isMarked = true;
           let temp = new Signal(element)
-          await setTimeout(() => {
-            temp.propagate()
-          }, 50);
+          temp.propagate()
         }
       }
     }
     
     if(ballsDict.get(this.currentBall.id).isKillable){
-      ballsDict.get(this.currentBall.id).death_animation()
-      ballsDict.get(this.currentBall.id).element.remove();
-      ballsDict.delete(this.currentBall.id)
+      setTimeout(() => {     
+        ballsDict.get(this.currentBall.id).death_animation()
+        ballsDict.get(this.currentBall.id).element.remove();
+        ballsDict.delete(this.currentBall.id)
+      }, signal_timeout);
+      signal_timeout+=10;
 
     }
   }
