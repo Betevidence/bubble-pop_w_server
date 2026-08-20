@@ -19,6 +19,7 @@ let ball_id_counter = 0;
 let row_counter = 0;
 let cluster_id_counter = 0;
 let new_balls = [] // Stores references to balls in the recently created row
+let signal_timeout = 50;
 
 window.addEventListener("load",()=>{
    init_objects()   
@@ -57,8 +58,10 @@ async function next() {
    }, 50);
     setTimeout(() => {
         generate_balls2()
-        group_balls()
-        calculate_clusters()
+        setTimeout(() => {
+            group_balls()
+            calculate_clusters()
+        }, 25);
     }, 50);
     
     console.log(ballsDict.values())
@@ -108,6 +111,7 @@ function collision_circle(circle1,circle2){
  * Main function to check collision.
  */
 async function check_collision(){
+    signal_timeout = 50;
     // First: Collision with walls
     if(check_walls()){
         gameObjects.cannon_ball.direction *= -1
@@ -126,8 +130,8 @@ async function check_collision(){
         gameObjects.cannon_ball = null;
         await destroy_clusters();
         setTimeout(() => {
-            next()
-        }, 50);
+            next();
+        }, 70);
     }
 
 
