@@ -30,6 +30,7 @@ function init_objects(){
     gameObjects.cannon.element = gameObjects.cannon.create_element(["cannon"])
     gameObjects.cannon.update_element_position()
     gameObjects.cannon.element.classList.add("cannon");
+    gameObjects.cannon.stock_load();
     document.body.appendChild(gameObjects.cannon.element);
     window.addEventListener("mousemove",gameObjects.cannon.rotation)
     window.addEventListener("click",gameObjects.cannon.shoot)
@@ -401,4 +402,12 @@ function generate_balls2(){
         }
     }
 }
+/**
+ * Picks random property from an object. Used for color randomization.
+ * Taken from: https://stackoverflow.com/questions/2532218/pick-random-property-from-a-javascript-object
+ */
+function random_property (obj) {
+      var keys = Object.keys(obj);
+      return obj[keys[ keys.length * Math.random() << 0]]
+    }
 

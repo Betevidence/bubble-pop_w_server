@@ -156,6 +156,7 @@ class Cannon extends BaseObject {
     let angle = Math.atan2(adjacent, opposite);
     gameObjects.cannon_ball = new CannonBall();
     gameObjects.cannon_ball.direction = angle;
+    gameObjects.cannon_ball.color = this.stock.shift().value
     gameObjects.cannon_ball.x = this.center_x - BALL_HEIGHT / 2;
     gameObjects.cannon_ball.y = this.center_y - BALL_WIDTH / 2;
     gameObjects.cannon_ball.update_center();
@@ -167,6 +168,15 @@ class Cannon extends BaseObject {
 
     //console.log(angle)
   }
+  stock_load(){
+    for(let i = 0;i<4;i++){
+      if(this.stock[i]==null){
+        this.stock.push(random_property(Colors))
+      }
+    }
+  }
+
+
 }
 
 class CannonBall extends BaseObject {
