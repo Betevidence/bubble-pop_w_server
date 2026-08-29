@@ -157,6 +157,7 @@ class Cannon extends BaseObject {
     gameObjects.cannon_ball = new CannonBall();
     gameObjects.cannon_ball.direction = angle;
     gameObjects.cannon_ball.color = this.stock.shift().value
+    this.stock_load()
     gameObjects.cannon_ball.x = this.center_x - BALL_HEIGHT / 2;
     gameObjects.cannon_ball.y = this.center_y - BALL_WIDTH / 2;
     gameObjects.cannon_ball.update_center();
