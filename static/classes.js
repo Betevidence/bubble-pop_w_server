@@ -213,6 +213,26 @@ class CannonBall extends BaseObject {
     this.element.style.top = this.y + "px";
     this.element.style.left = this.x + "px";
   }
+  create_element(classes) {
+    let temp;
+    if(DEBUG){
+      temp = document.createElement("div")
+      temp.classList.add("ballDebug")
+    }
+    else{
+      temp = document.createElement("img");
+      temp.src = "../static/images/ball16.png"
+    }
+    temp.style.filter = "hue-rotate(" + this.color + ")"
+    temp.style.width = this.width + "px";
+    temp.style.height = this.height + "px";
+    temp.style.top = this.y + "px";
+    temp.style.left = this.x + "px";
+    for (let classname of classes) {
+      temp.classList.add(classname);
+    }
+    return temp;
+  }
 }
 class Signal {
   constructor(ball) {
