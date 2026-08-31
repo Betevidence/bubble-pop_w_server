@@ -174,8 +174,11 @@ class Cannon extends BaseObject {
     for(let i = 0;i<4;i++){
       if(this.stock[i]==null){
         this.stock.push(random_property(Colors))
+        
       }
     }
+    document.getElementById("currentColor").textContent = this.stock[0].name
+    
   }
 
 
