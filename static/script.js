@@ -144,6 +144,7 @@ async function check_collision(){
             paste_ball(ballsDict.get(id),get_angle(ballsDict.get(id),gameObjects.cannon_ball))
             gameObjects.cannon_ball.element.remove()
             gameObjects.cannon_ball = null;
+            next()
             return;
         }
 
