@@ -48,15 +48,11 @@ async function next() {
     for(let ball of new_balls){
         ball.isKillable = true;
     }
-    /* 
-    for(let i = ball_id_counter-7;i<ball_id_counter;i++){
-        if(ballsDict.get(i))
-            ballsDict.get(i).isKillable = true;
-    }
-    */
-   setTimeout(() => {
-    move_balls()
-   }, 50);
+
+    setTimeout(() => {
+        move_balls()
+    }, 50);
+
     setTimeout(() => {
         generate_balls2()
         setTimeout(() => {
@@ -65,7 +61,6 @@ async function next() {
         }, 25);
     }, 50);
     
-    console.log(ballsDict.values())
 }
 /**
  * Set isMarked for all balls to FALSE
@@ -427,8 +422,8 @@ function debug_spawn_ball(x,y){
 
 /**
  * Creates elements to show from where the center coordinates are computed for the objects.
- * @param {*} object1 
- * @param {*} object2 
+ * @param {*} object1
+ * @param {*} object2
  */
 function debug_visualize_centers(object1,object2){
     let element1 = get_center_element(object1)
