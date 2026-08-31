@@ -96,6 +96,7 @@ class Ball extends BaseObject {
     let image = document.createElement("img");
     image.classList.add("ball")
     image.style.filter = "hue-rotate(" + this.color + ")"
+    image.style.height = "340px"
     let k = 1;
     let timer = setInterval(animation,30);
     image.style.top = this.y + "px";
