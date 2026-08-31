@@ -24,7 +24,15 @@ let signal_timeout = 50;
 window.addEventListener("load",()=>{
    init_objects()   
 })
-
+function test_obj(){
+    let testObj = document.createElement("div")
+    testObj.classList.add("ball")
+    testObj.style.backgroundColor = "red"
+    testObj.style.width = "70px"
+    testObj.style.height = "70px"
+    testObj.style.top = "-20px"
+    return testObj;
+}
 function init_objects(){
     gameObjects.cannon = new Cannon();
     gameObjects.cannon.element = gameObjects.cannon.create_element(["cannon"])
