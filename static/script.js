@@ -34,6 +34,9 @@ function test_obj(){
     return testObj;
 }
 function init_objects(){
+    debug_spawn_ball(CANNON_X,CANNON_Y+100)
+    debug_spawn_ball(CANNON_X+100,CANNON_Y-50)
+    debug_spawn_ball(CANNON_X-100,CANNON_Y-50)
     gameObjects.cannon = new Cannon();
     gameObjects.cannon.element = gameObjects.cannon.create_element(["cannon"])
     gameObjects.cannon.update_element_position()
@@ -135,6 +138,15 @@ async function check_collision(){
     // Create snapshotCluster to calculate what balls should be deleted when split clusters are created
     let id = check_balls()
     if(id >= 0){
+        if(DEBUG_SHOW_CENTERS)
+            debug_visualize_centers(ballsDict.get(id),gameObjects.cannon_ball)
+        if(ballsDict.get(id).color !== gameObjects.cannon_ball.color){
+            paste_ball(ballsDict.get(id),get_angle(ballsDict.get(id),gameObjects.cannon_ball))
+            gameObjects.cannon_ball.element.remove()
+            gameObjects.cannon_ball = null;
+            return;
+        }
+
         snapshotCluster = get_cluster(ballsDict.get(id).clusterId)
         //console.log("Snapshot cluster:",snapshotCluster)
         let startSignal = new Signal(ballsDict.get(id))
@@ -423,6 +435,49 @@ function random_property (obj) {
       return obj[keys[ keys.length * Math.random() << 0]]
     }
 
+function get_angle(object1,object2){
+    let pos_x = object1.center_x - object2.center_x;
+    let pos_y = object1.center_y - object2.center_y;
+    let deg = Math.atan2(pos_y,pos_x) * (180 / Math.PI);
+    if(deg<0)
+        return 360+deg
+    return deg;
+}
+
+function determine_zone(ball,angle){
+    let height_offset = (BALL_HEIGHT - 6)
+    let width_offset = (BALL_WIDTH - 25)
+    if(angle>=270&&angle<330) //Upper left
+        return {x: ball.x - width_offset, y: ball.y + height_offset}
+    else if(angle>=330||(angle<30)) //Middle left
+        return {x: ball.x - BALL_WIDTH, y: ball.y}
+    else if(angle>=30&&angle<90) // Lower left
+        return {x: ball.x - width_offset, y: ball.y - height_offset}
+    else if(angle>=210&&angle<270) // Upper right
+        return {x: ball.x + width_offset, y: ball.y + height_offset}
+    else if(angle>=150&&angle<210) // Middle right
+        return {x: ball.x + BALL_WIDTH, y: ball.y}
+    else if(angle>=90&&angle<150) // Lower right
+        return {x: ball.x + width_offset, y: ball.y - height_offset}
+
+}
+function paste_ball(ball,angle){
+    let new_ball = new Ball()
+    new_ball.id = ball_id_counter++;
+    new_ball.color = gameObjects.cannon_ball.color
+    new_ball.isKillable = true;
+    let res = determine_zone(ball,angle)
+    ballsDict.set(new_ball.id,new_ball)
+    new_ball.x = res.x;
+    new_ball.y = res.y;
+    new_ball.update_center()
+    new_ball.element = new_ball.create_element(["ball"])
+    group_balls()
+    calculate_clusters()
+
+    document.body.appendChild(new_ball.element)
+
+}
 
 
 function debug_spawn_ball(x,y){
