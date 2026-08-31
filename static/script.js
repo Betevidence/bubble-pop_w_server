@@ -116,6 +116,15 @@ function collision_circle(circle1,circle2){
  */
 async function check_collision(){
     signal_timeout = 50;
+
+    if(gameObjects.cannon_ball != null)
+        gameObjects.cannon_ball.update_center()
+        if(gameObjects.cannon_ball && gameObjects.cannon_ball.center_y>1000){{
+            gameObjects.cannon_ball.element.remove()
+            gameObjects.cannon_ball = null;
+            next()
+        }
+    }
     // First: Collision with walls
     if(check_walls()){
         gameObjects.cannon_ball.direction *= -1
