@@ -85,10 +85,11 @@ class Ball extends BaseObject {
         this.y += rate;
         this.element.style.top = this.y + "px";
         moved += rate;
-      } else clearInterval(interval);
+      } else {
+        clearInterval(interval);}
+        this.update_center();
     }, 25);
 
-    this.update_center();
   }
 
   death_animation(){
