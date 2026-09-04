@@ -6,7 +6,7 @@ const DEBUG_SHOW_CENTERS_TIMEOUT = 2000
 
 
 const CREATION_X = 500; // Upper corner of ball spawnzone
-const CREATION_Y = 100; // Upper corner of ball spawnzone
+const CREATION_Y = 0; // Upper corner of ball spawnzone
 
 const CANNONBALL_VELOCITY = 2
 

@@ -167,7 +167,7 @@ class Cannon extends BaseObject {
     gameObjects.cannon_ball.element = gameObjects.cannon_ball.create_element(["ball"]);
     document.body.appendChild(gameObjects.cannon_ball.element);
 
-    setInterval(gameObjects.cannon_ball.move, 5);
+    setInterval(gameObjects.cannon_ball.move, 3);
 
     //console.log(angle)
   }
