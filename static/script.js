@@ -325,7 +325,7 @@ async function destroy_clusters(){
  * @returns 
  */
 function compare_clusters(clusters){
-    let max_heights = []
+    let max_heights = [] // Store max(min) height for each subcluster
     for(let i = 0;i<clusters.length;i++){
         let max_height = 9999;
         for(let ball of clusters[i]){
@@ -334,20 +334,18 @@ function compare_clusters(clusters){
         }
         max_heights.push(max_height)
     }
-    let min = Math.min(...max_heights)
-    let occurences = get_occurences(min,max_heights);
-    console.log("occ",occurences)
+    let min = Math.min(...max_heights) // Get the maximum (minimum) height of all subclusters
+    let occurences = get_occurences(min,max_heights); // Get indicies where max (min) height occurs, index corresponds to subcluster
     if(occurences.length===1)
-        return occurences[0]
+        return occurences[0] // If only 1 occurence -> one subcluster higher than the rest
     else{
         let temp = []
         for(let index of occurences){
-            clusters[index].push(index);
+            clusters[index].push(index); // Push cluster index to end of cluster array to store original index
             temp.push(clusters[index])
-            console.log(temp)
-            }
-        temp.sort((a,b) => b.length - a.length);
-        return temp[0][temp.length-1]
+        }
+        temp.sort((a,b) => b.length - a.length); // Sort cluster arrays
+        return temp[0][temp[0].length-1] // Return the orignal index of the longest array (stored at the end of the array)
 
     }
 }
