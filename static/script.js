@@ -350,6 +350,12 @@ function compare_clusters(clusters){
     }
 }
 
+/**
+ * Returns the indicies of each occurence of the value in the array
+ * @param {*} value
+ * @param {*} array
+ * @returns
+ */
 function get_occurences(value,array){
     let temp = []
     for(let i = 0;i<array.length;i++){
