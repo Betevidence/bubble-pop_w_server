@@ -1,7 +1,7 @@
 const BALL_WIDTH = 50;
 const BALL_HEIGHT = 50;
-const DEBUG = 1
-const DEBUG_SHOW_CENTERS = 0
+const DEBUG_SHOW_BALL_DATA = false
+const DEBUG_SHOW_CENTERS = false
 const DEBUG_SHOW_CENTERS_TIMEOUT = 2000
 
 

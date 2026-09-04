@@ -58,7 +58,7 @@ class Ball extends BaseObject {
   }
   create_element(classes) {
     let temp;
-    if(DEBUG){
+    if(DEBUG_SHOW_BALL_DATA){
       temp = document.createElement("div")
       temp.classList.add("ballDebug")
     }
@@ -216,7 +216,7 @@ class CannonBall extends BaseObject {
   }
   create_element(classes) {
     let temp;
-    if(DEBUG){
+    if(DEBUG_SHOW_BALL_DATA){
       temp = document.createElement("div")
       temp.classList.add("ballDebug")
     }
