@@ -178,6 +178,32 @@ class Cannon extends BaseObject {
     
   }
 
+  create_element(classes) {
+    let temp = document.createElement("div")
+    let cannon = document.createElement("img")
+    cannon.src = "static/images/cannon_test_cannon.png"
+    cannon.style.width = this.width + "px"
+    cannon.style.height = this.height + "px"
+    let stock = document.createElement("img")
+    stock.src="static/images/cannon_test_charge.png"
+    stock.style.width = this.width + "px"
+    stock.style.height = this.height + "px"
+    stock.setAttribute("id","stock")
+    temp.style.top = this.y + "px";
+    temp.style.left = this.x + "px";
+    temp.style.width = this.width + "px"
+    temp.style.height = this.height + "px"
+    temp.appendChild(cannon)
+    temp.appendChild(stock)
+    cannon.classList.add("cannon");
+    stock.classList.add("cannon")
+    for (let classname of classes) {
+      temp.classList.add(classname);
+
+    }
+    return temp;
+  }
+
 
 }
 
