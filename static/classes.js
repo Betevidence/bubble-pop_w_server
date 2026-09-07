@@ -175,6 +175,7 @@ class Cannon extends BaseObject {
       }
     }
     document.getElementById("currentColor").textContent = this.stock[0].name
+    this.element.children[1].style.filter = "hue-rotate(" + this.stock[0].value + ")"
     
   }
 
