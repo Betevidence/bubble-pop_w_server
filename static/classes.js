@@ -137,11 +137,7 @@ class Cannon extends BaseObject {
     //console.log(this.center_x,this.center_y)
     let pos_x = event.x - this.center_x;
     let pos_y = event.y - this.center_y;
-    let hypo = get_hypo(pos_x, pos_y, 0, 0);
-    pos_x /= hypo;
-    pos_y /= hypo;
-    let tan_deg = pos_y / pos_x;
-    let deg = Math.atan(tan_deg) * (180 / Math.PI);
+    let deg = (Math.atan2(pos_y,pos_x) * (180 / Math.PI) + 90);
 
     if (this.element) this.element.style.transform = "rotate(" + deg + "deg)";
   }
