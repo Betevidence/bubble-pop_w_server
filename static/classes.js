@@ -126,6 +126,7 @@ class Cannon extends BaseObject {
     this.x = CANNON_X;
     this.y = CANNON_Y;
     this.stock = [];
+    this.stock_elements = [];
     this.color = "black";
     this.rotation = this.rotation.bind(this);
     this.shoot = this.shoot.bind(this);
@@ -149,6 +150,8 @@ class Cannon extends BaseObject {
         */
 
     if (gameObjects.cannon_ball) return;
+    console.log(document.getElementById("img_test").style.filter = "brightness(0%)")
+    this.element.children[0].style.filter = "brightness(0)"
     let x = this.center_x - event.x;
     let y = this.center_y - event.y;
     let angle = Math.atan2(x, y)
@@ -175,29 +178,48 @@ class Cannon extends BaseObject {
       }
     }
     document.getElementById("currentColor").textContent = this.stock[0].name
-    this.element.children[1].style.filter = "hue-rotate(" + this.stock[0].value + ")"
+    let delay = 500;
+    for(let i = 0;i<4;i++){
+      setTimeout(() => {
+        this.element.children[i].style.filter = "hue-rotate(" + this.stock[i].value + ")"
+      }, delay);
+      delay+=200
+    }
+    //this.element.children[1].style.filter = "hue-rotate(" + this.stock[0].value + ")"
     
   }
 
   create_element(classes) {
     let temp = document.createElement("div")
     let cannon = document.createElement("img")
-    cannon.src = "static/images/cannon_test_cannon.png"
+    cannon.src = "static/images/cannon/cannon.png"
     cannon.style.width = this.width + "px"
     cannon.style.height = this.height + "px"
+    for(let i = 0;i<4;i++){
+      let stock_element = document.createElement("img")
+      stock_element.src = "static/images/cannon/cannon_c" + i + ".png"
+      stock_element.style.width = this.width + "px"
+      stock_element.style.height = this.height + "px"
+      stock_element.setAttribute("id","stock" + i)
+      stock_element.classList.add("cannon")
+      temp.appendChild(stock_element)
+      this.stock_elements[i-1] = stock_element;
+    }
+    /*
     let stock = document.createElement("img")
     stock.src="static/images/cannon_test_charge.png"
     stock.style.width = this.width + "px"
     stock.style.height = this.height + "px"
     stock.setAttribute("id","stock")
+    */
     temp.style.top = this.y + "px";
     temp.style.left = this.x + "px";
     temp.style.width = this.width + "px"
     temp.style.height = this.height + "px"
     temp.appendChild(cannon)
-    temp.appendChild(stock)
+    //temp.appendChild(stock)
     cannon.classList.add("cannon");
-    stock.classList.add("cannon")
+    //stock.classList.add("cannon")
     for (let classname of classes) {
       temp.classList.add(classname);
 
@@ -234,8 +256,10 @@ class CannonBall extends BaseObject {
   move() {
     this.x += this.change_x;
     this.y += this.change_y;
-    this.element.style.top = this.y + "px";
-    this.element.style.left = this.x + "px";
+    if(this.element){
+      this.element.style.top = this.y + "px";
+      this.element.style.left = this.x + "px";
+    }
   }
   create_element(classes) {
     let temp;
