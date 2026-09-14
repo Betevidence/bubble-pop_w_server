@@ -34,9 +34,9 @@ function test_obj(){
     return testObj;
 }
 function init_objects(){
-    debug_spawn_ball(CANNON_X,CANNON_Y+100)
-    debug_spawn_ball(CANNON_X+100,CANNON_Y-50)
-    debug_spawn_ball(CANNON_X-100,CANNON_Y-50)
+    //debug_spawn_ball(CANNON_X,CANNON_Y+100)
+    //debug_spawn_ball(CANNON_X+100,CANNON_Y-50)
+    //debug_spawn_ball(CANNON_X-100,CANNON_Y-50)
     gameObjects.cannon = new Cannon();
     gameObjects.cannon.element = gameObjects.cannon.create_element(["cannon"])
     gameObjects.cannon.update_element_position()

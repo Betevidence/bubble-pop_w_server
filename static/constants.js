@@ -8,11 +8,11 @@ const DEBUG_SHOW_CENTERS_TIMEOUT = 2000
 const CREATION_X = 500; // Upper corner of ball spawnzone
 const CREATION_Y = 0; // Upper corner of ball spawnzone
 
-const CANNONBALL_VELOCITY = 2
+const CANNONBALL_VELOCITY = 3
 
-const CANNON_WIDTH = 100;
-const CANNON_HEIGHT = 100;
-const CANNON_X = 650;
+const CANNON_WIDTH = 150;
+const CANNON_HEIGHT = 150;
+const CANNON_X = 625;
 const CANNON_Y = 500;
 
 const WALL_WIDTH = 15
@@ -25,3 +25,4 @@ const DETECTION_FREQUENCY = 50
 
 const COLOR_GROUP_BASE = -0.15
 const COLOR_GROUP_OFFSET = 0.05
+

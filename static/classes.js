@@ -149,9 +149,9 @@ class Cannon extends BaseObject {
         */
 
     if (gameObjects.cannon_ball) return;
-    let adjacent = this.center_x - event.x;
-    let opposite = this.center_y - event.y;
-    let angle = Math.atan2(adjacent, opposite);
+    let x = this.center_x - event.x;
+    let y = this.center_y - event.y;
+    let angle = Math.atan2(x, y)
     gameObjects.cannon_ball = new CannonBall();
     gameObjects.cannon_ball.direction = angle;
     gameObjects.cannon_ball.color = this.stock.shift().value
