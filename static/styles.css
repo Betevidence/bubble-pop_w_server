@@ -35,3 +35,17 @@ img {
     -ms-interpolation-mode: nearest-neighbor;   /* IE8+                           */
  
 }
+
+.background{
+    position: absolute;
+    top: -40%;
+    left: 0px;
+    z-index: -9999;
+    width: 100%;
+}
+
+.base{
+    width: 120%;
+    top: -60%;
+    left: -10%;
+}

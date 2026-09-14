@@ -53,6 +53,8 @@ function init_objects(){
     img.src = "../static/images/ball.png"
     img.style.width = "50px"
     document.body.appendChild(img)
+
+    init_background_rotation()
 }
 
 async function next() {
@@ -520,4 +522,51 @@ function debug_visualize_centers(object1,object2){
 
         return element
     }
+}
+
+function init_reticle() {
+    let value = 0;
+    window.addEventListener("mousemove",(event)=>{
+        document.getElementById("sampleText").textContent=value++;
+        gameObjects.cannon.shoot_ghost(event)
+        // If no ghost -> create ghost and shoot
+        // If ghost hit ball -> mark and nothing else, need new paste_ball() function
+        
+    })
+}
+
+function init_background_rotation(){
+    let deg = 5;
+    let angles = {
+        base: 0,
+        clouds3_1: 0,
+        clouds3_2: 0,
+        clouds4: 0,
+        clouds5: 0,
+        clouds6: 0,
+    }
+    setInterval(() => {
+        document.getElementById("backgroundBase").style.transform = "rotate(" + angles.base + "deg)"
+        angles.base += 0.1
+    }, 100)
+    setInterval(() => {
+        document.getElementById("clouds3_1").style.transform = "rotate(" + angles.clouds3_1 + "deg)"
+        angles.clouds3_1 -= 0.3
+    }, 75);
+    setInterval(() => {
+        document.getElementById("clouds3_2").style.transform = "rotate(" + angles.clouds3_2 + "deg)"
+        angles.clouds3_2 -= 0.1
+    }, 200);
+    setInterval(() => {
+        document.getElementById("clouds4").style.transform = "rotate(" + angles.clouds4 + "deg)"
+        angles.clouds4 -= 0.1
+    }, 50);
+    setInterval(() => {
+        document.getElementById("clouds5").style.transform = "rotate(" + angles.clouds5 + "deg)"
+        angles.clouds5 -= 0.1
+    }, 80);
+    setInterval(() => {
+        document.getElementById("clouds6").style.transform = "rotate(" + angles.clouds6 + "deg)"
+        angles.clouds6 -= 0.1
+    }, 150);
 }
