@@ -150,7 +150,6 @@ class Cannon extends BaseObject {
         */
 
     if (gameObjects.cannon_ball) return;
-    console.log(document.getElementById("img_test").style.filter = "brightness(0%)")
     this.element.children[0].style.filter = "brightness(0)"
     let x = this.center_x - event.x;
     let y = this.center_y - event.y;

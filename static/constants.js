@@ -9,6 +9,7 @@ const CREATION_X = 500; // Upper corner of ball spawnzone
 const CREATION_Y = 0; // Upper corner of ball spawnzone
 
 const CANNONBALL_VELOCITY = 3
+const GHOST_VELOCITY = 20
 
 const CANNON_WIDTH = 150;
 const CANNON_HEIGHT = 150;
@@ -22,6 +23,7 @@ const WALL_LEFT_X = 400
 const WALL_RIGHT_OFFSET_X = 500;
 
 const DETECTION_FREQUENCY = 50
+const DETECTION_FREQUENCY_GHOST = 5
 
 const COLOR_GROUP_BASE = -0.15
 const COLOR_GROUP_OFFSET = 0.05

@@ -124,7 +124,7 @@ async function check_collision(){
 
     if(gameObjects.cannon_ball != null)
         gameObjects.cannon_ball.update_center()
-        if(gameObjects.cannon_ball && gameObjects.cannon_ball.center_y>1000){{
+        if(gameObjects.cannon_ball && (gameObjects.cannon_ball.center_y>1000 || gameObjects.cannon_ball.center_y < 0)){{
             gameObjects.cannon_ball.element.remove()
             gameObjects.cannon_ball = null;
             next()
@@ -295,8 +295,8 @@ async function destroy_clusters(){
     if(subclusters.length<2)
         return;
     let save_cluster_index = compare_clusters(subclusters)
-    console.log(subclusters)
-    console.log("Save cluster", save_cluster_index)
+    //console.log(subclusters)
+    //console.log("Save cluster", save_cluster_index)
     for(let i = 0;i<subclusters.length;i++){
         if(i===save_cluster_index){
             continue;
