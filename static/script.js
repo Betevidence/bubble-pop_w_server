@@ -22,6 +22,7 @@ let row_counter = 0;
 let cluster_id_counter = 0;
 let new_balls = [] // Stores references to balls in the recently created row
 let signal_timeout = 50;
+let trace_interval;
 
 window.addEventListener("load",()=>{
    init_objects()   
@@ -62,6 +63,7 @@ function init_objects(){
 }
 
 async function next() {
+    delete_traces()
     for(let ball of new_balls){
         ball.isKillable = true;
     }
@@ -211,6 +213,7 @@ function check_collision_ghost(){
     if(gameObjects.cannon_ball_ghost != null)
         gameObjects.cannon_ball_ghost.update_center()
     if(gameObjects.cannon_ball_ghost && (gameObjects.cannon_ball_ghost.center_y>1000 || gameObjects.cannon_ball_ghost.center_y < 0)){
+        clearInterval(trace_interval)
         gameObjects.cannon_ball_ghost.element.remove()
         gameObjects.cannon_ball_ghost = null;
     }
@@ -222,6 +225,7 @@ function check_collision_ghost(){
 
     let id = check_balls()
     if(id > -1){
+        clearInterval(trace_interval)
         mark_prediction(ballsDict.get(id),get_angle(ballsDict.get(id),gameObjects.cannon_ball_ghost))
         gameObjects.cannon_ball_ghost.element.remove()
         gameObjects.cannon_ball_ghost = null;
@@ -655,4 +659,20 @@ function init_background_rotation(){
         document.getElementById("clouds6").style.transform = "rotate(" + angles.clouds6 + "deg)"
         angles.clouds6 -= 0.1
     }, 150);
+}
+
+function spawn_trace(){
+    let new_trace = document.createElement("div")
+    new_trace.classList.add("traceParticle")
+    new_trace.style.left = gameObjects.cannon_ball_ghost.center_x - 5 + "px"
+    new_trace.style.top = gameObjects.cannon_ball_ghost.center_y - 5 + "px"
+    document.getElementById("traceContainer").appendChild(new_trace)
+}
+
+//TODO: Does not delete everything consistently for some fucking reason
+function delete_traces(){
+    traces = document.getElementById("traceContainer").getElementsByClassName("traceParticle")
+    for(let trace of traces){
+        trace.remove()
+    }
 }
