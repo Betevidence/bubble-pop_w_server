@@ -169,6 +169,36 @@ class Cannon extends BaseObject {
 
     //console.log(angle)
   }
+
+  shoot_ghost(event){
+    if(gameObjects.cannon_ball_ghost){
+      gameObjects.cannon_ball_ghost.x = gameObjects.cannon.center_x - BALL_HEIGHT / 2;
+      gameObjects.cannon_ball_ghost.y = gameObjects.cannon.center_y - BALL_WIDTH / 2;
+      let x = this.center_x - event.x;
+      let y = this.center_y - event.y;
+      let angle = Math.atan2(x, y)
+      gameObjects.cannon_ball_ghost.direction = angle;
+      gameObjects.cannon_ball_ghost.update_center();
+      gameObjects.cannon_ball_ghost.calc_change();
+    }
+    else{
+      let x = this.center_x - event.x;
+      let y = this.center_y - event.y;
+      let angle = Math.atan2(x, y)
+      gameObjects.cannon_ball_ghost = new CannonBall();
+      gameObjects.cannon_ball_ghost.direction = angle;
+      gameObjects.cannon_ball_ghost.velocity = GHOST_VELOCITY
+      gameObjects.cannon_ball_ghost.x = this.center_x - BALL_HEIGHT / 2;
+      gameObjects.cannon_ball_ghost.y = this.center_y - BALL_WIDTH / 2;
+      gameObjects.cannon_ball_ghost.update_center();
+      gameObjects.cannon_ball_ghost.calc_change();
+      gameObjects.cannon_ball_ghost.element = gameObjects.cannon_ball_ghost.create_element(["ball"])
+      document.body.appendChild(gameObjects.cannon_ball_ghost.element)
+      setInterval(gameObjects.cannon_ball_ghost.move, 3);
+    }
+    
+  }
+
   stock_load(){
     for(let i = 0;i<4;i++){
       if(this.stock[i]==null){

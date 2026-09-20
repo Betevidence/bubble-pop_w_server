@@ -3,6 +3,8 @@ let gameObjects = {
     wall_left: null,
     wall_right: null,
     cannon_ball: null,
+    cannon_ball_ghost: null,
+    ball_mark: null,
 }
 
 const Colors = Object.freeze({
@@ -49,11 +51,13 @@ function init_objects(){
     next()
     generate_walls()
     setInterval(check_collision, DETECTION_FREQUENCY);
+    setInterval(check_collision_ghost,DETECTION_FREQUENCY_GHOST)
     let img = document.createElement("img")
     img.src = "../static/images/ball.png"
     img.style.width = "50px"
     document.body.appendChild(img)
 
+    init_reticle()
     init_background_rotation()
 }
 
@@ -73,6 +77,12 @@ async function next() {
             calculate_clusters()
         }, 25);
     }, 50);
+    if(gameObjects.ball_mark){
+        gameObjects.ball_mark.x = -100
+        gameObjects.ball_mark.y = -100;
+        gameObjects.ball_mark.update_center()
+        gameObjects.ball_mark.update_element_position()
+    }
     
 }
 /**
@@ -124,11 +134,11 @@ async function check_collision(){
 
     if(gameObjects.cannon_ball != null)
         gameObjects.cannon_ball.update_center()
-        if(gameObjects.cannon_ball && (gameObjects.cannon_ball.center_y>1000 || gameObjects.cannon_ball.center_y < 0)){{
-            gameObjects.cannon_ball.element.remove()
-            gameObjects.cannon_ball = null;
-            next()
-        }
+    if(gameObjects.cannon_ball && (gameObjects.cannon_ball.center_y>1000 || gameObjects.cannon_ball.center_y < 0)){{
+        gameObjects.cannon_ball.element.remove()
+        gameObjects.cannon_ball = null;
+        next()
+    }
     }
     // First: Collision with walls
     if(check_walls()){
@@ -189,6 +199,61 @@ async function check_collision(){
     }
 }
 
+function check_collision_ghost(){
+    /*
+    if(gameObjects.ball_mark){
+        gameObjects.ball_mark.x = 500;
+        gameObjects.ball_mark.y = 500;
+        gameObjects.ball_mark.update_center()
+        gameObjects.ball_mark.update_element_position()
+    }
+    */
+    if(gameObjects.cannon_ball_ghost != null)
+        gameObjects.cannon_ball_ghost.update_center()
+    if(gameObjects.cannon_ball_ghost && (gameObjects.cannon_ball_ghost.center_y>1000 || gameObjects.cannon_ball_ghost.center_y < 0)){
+        gameObjects.cannon_ball_ghost.element.remove()
+        gameObjects.cannon_ball_ghost = null;
+    }
+    // First: Collision with walls
+    if(check_walls()){
+        gameObjects.cannon_ball_ghost.direction *= -1
+        gameObjects.cannon_ball_ghost.calc_change()
+    }
+
+    let id = check_balls()
+    if(id > -1){
+        mark_prediction(ballsDict.get(id),get_angle(ballsDict.get(id),gameObjects.cannon_ball_ghost))
+        gameObjects.cannon_ball_ghost.element.remove()
+        gameObjects.cannon_ball_ghost = null;
+    }
+
+
+    function check_walls(){
+        if(gameObjects.cannon_ball_ghost){
+            if(gameObjects.cannon_ball_ghost.x<=gameObjects.wall_left.x+gameObjects.wall_left.width)
+                return true;
+            else if(gameObjects.cannon_ball_ghost.x+gameObjects.cannon_ball_ghost.width>=gameObjects.wall_right.x)
+                return true;
+            return false;
+        }
+    }
+
+    /**
+     * Returns id of ball in the collision
+     */
+    function check_balls() {
+        if(gameObjects.cannon_ball_ghost){
+            for (ball of ballsDict.values()){
+                if(ball && collision_circle(gameObjects.cannon_ball_ghost,ball)){
+                    return ball.id
+                }
+            }
+            return -1;
+        }
+        
+    }
+    
+}
 /**
  * Create left and right walls
  */
@@ -486,6 +551,25 @@ function paste_ball(ball,angle){
 
 }
 
+function mark_prediction(ball,angle){
+    if(gameObjects.ball_mark == null){
+        gameObjects.ball_mark = new Ball()
+        gameObjects.ball_mark.id = -10;
+        gameObjects.ball_mark.element = gameObjects.ball_mark.create_element(["ball"])
+        gameObjects.ball_mark.element.src = "../static/images/ball16_dotted.png"
+        gameObjects.ball_mark.update_center()
+        gameObjects.ball_mark.element.setAttribute("id","mark")
+        document.body.appendChild(gameObjects.ball_mark.element)
+    }
+    let res = determine_zone(ball,angle)
+    gameObjects.ball_mark.x = res.x;
+    gameObjects.ball_mark.y = res.y;
+    gameObjects.ball_mark.update_center()
+    gameObjects.ball_mark.update_element_position()
+    console.log(gameObjects.ball_mark)
+    
+}
+
 
 function debug_spawn_ball(x,y){
     let ball = new Ball()
@@ -526,11 +610,13 @@ function debug_visualize_centers(object1,object2){
 
 function init_reticle() {
     let value = 0;
+    let timer;
     window.addEventListener("mousemove",(event)=>{
+        clearTimeout(timer)
+        timer = setTimeout(() => {
+            gameObjects.cannon.shoot_ghost(event)
+        }, 50);
         document.getElementById("sampleText").textContent=value++;
-        gameObjects.cannon.shoot_ghost(event)
-        // If no ghost -> create ghost and shoot
-        // If ghost hit ball -> mark and nothing else, need new paste_ball() function
         
     })
 }
