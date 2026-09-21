@@ -676,3 +676,5 @@ function delete_traces(){
         trace.remove()
     }
 }
+
+
