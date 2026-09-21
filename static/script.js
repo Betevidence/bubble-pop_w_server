@@ -23,6 +23,7 @@ let cluster_id_counter = 0;
 let new_balls = [] // Stores references to balls in the recently created row
 let signal_timeout = 50;
 let trace_interval;
+let traces = []
 
 window.addEventListener("load",()=>{
    init_objects()   
@@ -666,12 +667,11 @@ function spawn_trace(){
     new_trace.classList.add("traceParticle")
     new_trace.style.left = gameObjects.cannon_ball_ghost.center_x - 5 + "px"
     new_trace.style.top = gameObjects.cannon_ball_ghost.center_y - 5 + "px"
+    traces.push(new_trace)
     document.getElementById("traceContainer").appendChild(new_trace)
 }
 
-//TODO: Does not delete everything consistently for some fucking reason
 function delete_traces(){
-    traces = document.getElementById("traceContainer").getElementsByClassName("traceParticle")
     for(let trace of traces){
         trace.remove()
     }
