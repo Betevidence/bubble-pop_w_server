@@ -6,7 +6,11 @@ let gameObjects = {
     cannon_ball_ghost: null,
     ball_mark: null,
 }
+let gameFlags = {
+    paused: false,
+    useAimGuide: true,
 
+}
 const Colors = Object.freeze({
     RED: {name: "red", value: "0deg"},
     BLUE: {name: "blue", value: "270deg"},
@@ -26,7 +30,28 @@ let trace_interval;
 let traces = []
 
 window.addEventListener("load",()=>{
-   init_objects()   
+    init_objects()
+    document.addEventListener("keypress",(event)=>{
+        if(event.key === 'm'){
+            const modal = new bootstrap.Modal(document.getElementById("settingsModal")) // jQuery reference API removed :D
+            modal.show()
+            gameFlags.paused = true;
+            delete_traces()
+        }
+    })
+    document.getElementById("settingsModal").addEventListener("hidden.bs.modal",()=>{
+        setTimeout(() => {
+            gameFlags.paused = false;
+        }, 5);
+    })
+    let switchAim = document.getElementById("switchUseAimGuide")
+    switchAim.addEventListener("change",()=>{
+    if(switchAim.checked)
+            gameFlags.useAimGuide = true
+        else
+            gameFlags.useAimGuide = false;
+    })
+
 })
 function test_obj(){
     let testObj = document.createElement("div")

@@ -134,6 +134,8 @@ class Cannon extends BaseObject {
     this.update_center();
   }
   rotation(event) {
+    if(gameFlags.paused)
+      return;
     //console.log(event.x + " " + event.y)
     //console.log(this.center_x,this.center_y)
     let pos_x = event.x - this.center_x;
@@ -143,6 +145,8 @@ class Cannon extends BaseObject {
     if (this.element) this.element.style.transform = "rotate(" + deg + "deg)";
   }
   shoot(event) {
+    if(gameFlags.paused)
+      return;
     /*
         Get direction
         Create CannonBall at Cannon
@@ -171,6 +175,8 @@ class Cannon extends BaseObject {
   }
 
   shoot_ghost(event){
+    if(gameFlags.paused || !gameFlags.useAimGuide)
+      return;
     delete_traces()
     if(gameObjects.cannon_ball_ghost){
       gameObjects.cannon_ball_ghost.x = gameObjects.cannon.center_x - BALL_HEIGHT / 2;
