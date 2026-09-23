@@ -15,6 +15,9 @@ let gameFlags = {
 let gameData = {
     ballsDict: new Map(),
     ball_id_counter: 0,
+    row_counter: 0,
+    cluster_id_counter: 0,
+    score: 0,
 }
 
 const Colors = Object.freeze({
@@ -27,13 +30,11 @@ const Colors = Object.freeze({
  */
 let snapshotCluster = []
 //let gameData.ball_id_counter = 0;
-let row_counter = 0;
-let cluster_id_counter = 0;
+//let gameData.cluster_id_counter = 0;
 let new_balls = [] // Stores references to balls in the recently created row
 let signal_timeout = 50;
 let trace_interval;
 let traces = []
-let score = 0;
 let test_counter = 0;
 window.addEventListener("load",()=>{
     init_objects()
@@ -58,7 +59,7 @@ window.addEventListener("load",()=>{
             gameFlags.useAimGuide = false;
     })
     setInterval(() => {
-        document.getElementById("score").textContent = score + ""
+        document.getElementById("score").textContent = gameData.score + ""
     }, 1000);
 
 })
@@ -415,8 +416,8 @@ async function destroy_clusters(){
                     ball.death_animation()
                     ball.element.remove()
                     gameData.ballsDict.delete(ball.id)
-                    score+=100;
-                    document.getElementById("score").textContent = "" + score;
+                    gameData.score+=100;
+                    document.getElementById("score").textContent = "" + gameData.score;
                 }
                 
             }
@@ -486,9 +487,9 @@ function get_cluster(clusterId){
 async function calculate_clusters() {
     for(let ball of gameData.ballsDict.values()){
         if (ball && !ball.isMarked){
-            let clusterSignal = new ClusteringSignal(ball,cluster_id_counter)
+            let clusterSignal = new ClusteringSignal(ball,gameData.cluster_id_counter)
             await clusterSignal.propagate()
-            cluster_id_counter++;
+            gameData.cluster_id_counter++;
         }
     }
     reset_marks();
@@ -504,11 +505,11 @@ function generate_balls2(){
         let id = gameData.ball_id_counter;
         let ball_y = CREATION_Y + (BALL_HEIGHT - 10);
         let ball_x;
-        if(row_counter % 2 == 0)
+        if(gameData.row_counter % 2 == 0)
             ball_x = CREATION_X + BALL_WIDTH * i
         else 
             ball_x = CREATION_X + (BALL_WIDTH/2) + (BALL_WIDTH) * i
-        let noise = perlin.get((ball_x*row_counter)/100,(ball_y*row_counter)/100)
+        let noise = perlin.get((ball_x*gameData.row_counter)/100,(ball_y*gameData.row_counter)/100)
         if(noise>0.1)
             continue;
         let new_ball = new Ball(id)
@@ -531,7 +532,7 @@ function generate_balls2(){
         gameData.ball_id_counter++;
         //console.log(balls[id].center_x,balls[id].center_y)
     }
-    row_counter++;
+    gameData.row_counter++;
 
     for(let i = gameData.ball_id_counter-(count);i<gameData.ball_id_counter;i++){
         if(gameData.ballsDict.get(i)){

@@ -346,8 +346,8 @@ class Signal {
         gameData.ballsDict.get(this.currentBall.id).death_animation()
         gameData.ballsDict.get(this.currentBall.id).element.remove();
         gameData.ballsDict.delete(this.currentBall.id)
-        score+=100;
-        document.getElementById("score") = score + ""
+        gameData.score += 100;
+        document.getElementById("score") = gameData.score + ""
       }, signal_timeout);
       signal_timeout+=10;
 
