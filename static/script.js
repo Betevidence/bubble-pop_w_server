@@ -14,6 +14,7 @@ let gameFlags = {
 
 let gameData = {
     ballsDict: new Map(),
+    ball_id_counter: 0,
 }
 
 const Colors = Object.freeze({
@@ -24,9 +25,8 @@ const Colors = Object.freeze({
 /**
  * Map. Key: Ball.id. Value: Ball
  */
-let ballsDict = new Map()
 let snapshotCluster = []
-let ball_id_counter = 0;
+//let gameData.ball_id_counter = 0;
 let row_counter = 0;
 let cluster_id_counter = 0;
 let new_balls = [] // Stores references to balls in the recently created row
@@ -501,7 +501,7 @@ function generate_balls2(){
      let count = 7
      new_balls = []
      for (let i = 0;i<count;i++){
-        let id = ball_id_counter;
+        let id = gameData.ball_id_counter;
         let ball_y = CREATION_Y + (BALL_HEIGHT - 10);
         let ball_x;
         if(row_counter % 2 == 0)
@@ -528,12 +528,12 @@ function generate_balls2(){
         gameData.ballsDict.get(id).element.textContent = id + ""
         document.body.appendChild(gameData.ballsDict.get(id).element)
         
-        ball_id_counter++;
+        gameData.ball_id_counter++;
         //console.log(balls[id].center_x,balls[id].center_y)
     }
     row_counter++;
 
-    for(let i = ball_id_counter-(count);i<ball_id_counter;i++){
+    for(let i = gameData.ball_id_counter-(count);i<gameData.ball_id_counter;i++){
         if(gameData.ballsDict.get(i)){
            
         }
@@ -576,7 +576,7 @@ function determine_zone(ball,angle){
 }
 function paste_ball(ball,angle){
     let new_ball = new Ball()
-    new_ball.id = ball_id_counter++;
+    new_ball.id = gameData.ball_id_counter++;
     new_ball.color = gameObjects.cannon_ball.color
     new_ball.isKillable = true;
     let res = determine_zone(ball,angle)
@@ -614,7 +614,7 @@ function mark_prediction(ball,angle){
 
 function debug_spawn_ball(x,y){
     let ball = new Ball()
-    ball.id = ball_id_counter++;
+    ball.id = gameData.ball_id_counter++;
     ball.x = x;
     ball.y = y;
     ball.color = Colors.GREEN.value;
