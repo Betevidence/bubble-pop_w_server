@@ -6,11 +6,15 @@ let gameObjects = {
     cannon_ball_ghost: null,
     ball_mark: null,
 }
+
 let gameFlags = {
     paused: false,
     useAimGuide: true,
-
 }
+
+let gameData = {
+}
+
 const Colors = Object.freeze({
     RED: {name: "red", value: "0deg"},
     BLUE: {name: "blue", value: "270deg"},
