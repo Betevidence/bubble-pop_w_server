@@ -18,6 +18,7 @@ let gameData = {
     row_counter: 0,
     cluster_id_counter: 0,
     score: 0,
+    new_balls: [],  // Stores references to balls in the recently created row
 }
 
 const Colors = Object.freeze({
@@ -31,7 +32,6 @@ const Colors = Object.freeze({
 let snapshotCluster = []
 //let gameData.ball_id_counter = 0;
 //let gameData.cluster_id_counter = 0;
-let new_balls = [] // Stores references to balls in the recently created row
 let signal_timeout = 50;
 let trace_interval;
 let traces = []
@@ -100,7 +100,7 @@ function init_objects(){
 
 async function next() {
     delete_traces()
-    for(let ball of new_balls){
+    for(let ball of gameData.new_balls){
         ball.isKillable = true;
     }
 
@@ -500,7 +500,7 @@ Use virtual coordinates to interact with noise
 */
 function generate_balls2(){
      let count = 7
-     new_balls = []
+     gameData.new_balls = []
      for (let i = 0;i<count;i++){
         let id = gameData.ball_id_counter;
         let ball_y = CREATION_Y + (BALL_HEIGHT - 10);
@@ -514,7 +514,7 @@ function generate_balls2(){
             continue;
         let new_ball = new Ball(id)
         gameData.ballsDict.set(id,new_ball)
-        new_balls.push(new_ball);
+        gameData.new_balls.push(new_ball);
         if(noise<COLOR_GROUP_BASE)
             gameData.ballsDict.get(id).color=Colors.BLUE.value
         if(noise>COLOR_GROUP_BASE && noise<COLOR_GROUP_BASE+COLOR_GROUP_OFFSET)
