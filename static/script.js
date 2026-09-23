@@ -111,12 +111,6 @@ async function next() {
             calculate_clusters()
         }, 25);
     }, 50);
-    if(gameObjects.ball_mark){
-        gameObjects.ball_mark.x = -100
-        gameObjects.ball_mark.y = -100;
-        gameObjects.ball_mark.update_center()
-        gameObjects.ball_mark.update_element_position()
-    }
     
 }
 /**
@@ -705,6 +699,12 @@ function spawn_trace(){
 }
 
 function delete_traces(){
+    if(gameObjects.ball_mark){
+        gameObjects.ball_mark.x = -100
+        gameObjects.ball_mark.y = -100;
+        gameObjects.ball_mark.update_center()
+        gameObjects.ball_mark.update_element_position()
+    }
     for(let trace of traces){
         trace.remove()
     }
