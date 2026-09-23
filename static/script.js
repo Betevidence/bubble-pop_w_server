@@ -13,6 +13,7 @@ let gameFlags = {
 }
 
 let gameData = {
+    ballsDict: new Map(),
 }
 
 const Colors = Object.freeze({
@@ -125,7 +126,7 @@ async function next() {
  * Set isMarked for all balls to FALSE
  */
 async function reset_marks(){
-    for(let ball of ballsDict.values()){
+    for(let ball of gameData.ballsDict.values()){
         if(ball && ball.isMarked === true)
             ball.isMarked = false;
     }
@@ -187,18 +188,18 @@ async function check_collision(){
     let id = check_balls()
     if(id >= 0){
         if(DEBUG_SHOW_CENTERS)
-            debug_visualize_centers(ballsDict.get(id),gameObjects.cannon_ball)
-        if(ballsDict.get(id).color !== gameObjects.cannon_ball.color){
-            paste_ball(ballsDict.get(id),get_angle(ballsDict.get(id),gameObjects.cannon_ball))
+            debug_visualize_centers(gameData.ballsDict.get(id),gameObjects.cannon_ball)
+        if(gameData.ballsDict.get(id).color !== gameObjects.cannon_ball.color){
+            paste_ball(gameData.ballsDict.get(id),get_angle(gameData.ballsDict.get(id),gameObjects.cannon_ball))
             gameObjects.cannon_ball.element.remove()
             gameObjects.cannon_ball = null;
             next()
             return;
         }
 
-        snapshotCluster = get_cluster(ballsDict.get(id).clusterId)
+        snapshotCluster = get_cluster(gameData.ballsDict.get(id).clusterId)
         //console.log("Snapshot cluster:",snapshotCluster)
-        let startSignal = new Signal(ballsDict.get(id))
+        let startSignal = new Signal(gameData.ballsDict.get(id))
         await startSignal.propagate()
         gameObjects.cannon_ball.element.remove()
         gameObjects.cannon_ball = null;
@@ -214,7 +215,7 @@ async function check_collision(){
      */
     function check_balls() {
         if(gameObjects.cannon_ball){
-            for (ball of ballsDict.values()){
+            for (ball of gameData.ballsDict.values()){
                 if(ball && collision_circle(gameObjects.cannon_ball,ball)){
                     return ball.id
                 }
@@ -260,7 +261,7 @@ function check_collision_ghost(){
     let id = check_balls()
     if(id > -1){
         clearInterval(trace_interval)
-        mark_prediction(ballsDict.get(id),get_angle(ballsDict.get(id),gameObjects.cannon_ball_ghost))
+        mark_prediction(gameData.ballsDict.get(id),get_angle(gameData.ballsDict.get(id),gameObjects.cannon_ball_ghost))
         gameObjects.cannon_ball_ghost.element.remove()
         gameObjects.cannon_ball_ghost = null;
     }
@@ -281,7 +282,7 @@ function check_collision_ghost(){
      */
     function check_balls() {
         if(gameObjects.cannon_ball_ghost){
-            for (ball of ballsDict.values()){
+            for (ball of gameData.ballsDict.values()){
                 if(ball && collision_circle(gameObjects.cannon_ball_ghost,ball)){
                     return ball.id
                 }
@@ -330,24 +331,24 @@ function generate_balls(){
             if(noise>0.1)
                 continue;
             let new_ball = new Ball(id)
-            ballsDict.set(id,new_ball)
+            gameData.ballsDict.set(id,new_ball)
             if(noise<COLOR_GROUP_BASE)
-                ballsDict.get(id).color="red"
+                gameData.ballsDict.get(id).color="red"
             if(noise>COLOR_GROUP_BASE && noise<COLOR_GROUP_BASE+COLOR_GROUP_OFFSET)
-                ballsDict.get(id).color="blue"
+                gameData.ballsDict.get(id).color="blue"
             if(noise>COLOR_GROUP_BASE+COLOR_GROUP_OFFSET)
-                ballsDict.get(id).color="green"
-            ballsDict.get(id).x = ball_x
-            ballsDict.get(id).y = ball_y
+                gameData.ballsDict.get(id).color="green"
+            gameData.ballsDict.get(id).x = ball_x
+            gameData.ballsDict.get(id).y = ball_y
 
-            ballsDict.get(id).update_center()
+            gameData.ballsDict.get(id).update_center()
             
             id++;
             //console.log(balls[id].center_x,balls[id].center_y)
         }
     }
 
-    for (let ball of ballsDict.values()){
+    for (let ball of gameData.ballsDict.values()){
         ball.element = ball.create_element(["ball"])
         ball.element.textContent = ball.id + ""
         document.body.appendChild(ball.element)
@@ -357,13 +358,13 @@ function generate_balls(){
  * Calculates which balls are neighbors. Neighbors are stored in in "adjacent" in Ball.
  */
 async function group_balls(){ //TODO: This is not working properly with continous creation, next fix
-    for (let prime_ball of ballsDict.values()){
+    for (let prime_ball of gameData.ballsDict.values()){
         if(!prime_ball)
             continue;
         else if(!prime_ball.isKillable)
             continue;
         prime_ball.adjacent = [];
-        for(let sec_ball of ballsDict.values()){
+        for(let sec_ball of gameData.ballsDict.values()){
             if(sec_ball.isKillable && prime_ball !== sec_ball){
                 let distance = get_hypo(prime_ball.center_x,prime_ball.center_y,sec_ball.center_x,sec_ball.center_y)
                 if( distance > 0 && distance < 55){
@@ -375,7 +376,7 @@ async function group_balls(){ //TODO: This is not working properly with continou
 }
 
 function move_balls(){
-    for (let ball of ballsDict.values()){
+    for (let ball of gameData.ballsDict.values()){
         ball.move_down(1)
     }
 }
@@ -413,7 +414,7 @@ async function destroy_clusters(){
                     */
                     ball.death_animation()
                     ball.element.remove()
-                    ballsDict.delete(ball.id)
+                    gameData.ballsDict.delete(ball.id)
                     score+=100;
                     document.getElementById("score").textContent = "" + score;
                 }
@@ -474,7 +475,7 @@ function get_occurences(value,array){
 
 function get_cluster(clusterId){
     let clusterBalls = []
-    for(let ball of ballsDict.values()){
+    for(let ball of gameData.ballsDict.values()){
         if(ball.clusterId===clusterId)
             clusterBalls.push(ball)
     }
@@ -483,7 +484,7 @@ function get_cluster(clusterId){
 
 
 async function calculate_clusters() {
-    for(let ball of ballsDict.values()){
+    for(let ball of gameData.ballsDict.values()){
         if (ball && !ball.isMarked){
             let clusterSignal = new ClusteringSignal(ball,cluster_id_counter)
             await clusterSignal.propagate()
@@ -511,21 +512,21 @@ function generate_balls2(){
         if(noise>0.1)
             continue;
         let new_ball = new Ball(id)
-        ballsDict.set(id,new_ball)
+        gameData.ballsDict.set(id,new_ball)
         new_balls.push(new_ball);
         if(noise<COLOR_GROUP_BASE)
-            ballsDict.get(id).color=Colors.BLUE.value
+            gameData.ballsDict.get(id).color=Colors.BLUE.value
         if(noise>COLOR_GROUP_BASE && noise<COLOR_GROUP_BASE+COLOR_GROUP_OFFSET)
-            ballsDict.get(id).color=Colors.RED.value
+            gameData.ballsDict.get(id).color=Colors.RED.value
         if(noise>COLOR_GROUP_BASE+COLOR_GROUP_OFFSET)
-            ballsDict.get(id).color=Colors.GREEN.value
-        ballsDict.get(id).x = ball_x
-        ballsDict.get(id).y = ball_y
+            gameData.ballsDict.get(id).color=Colors.GREEN.value
+        gameData.ballsDict.get(id).x = ball_x
+        gameData.ballsDict.get(id).y = ball_y
 
-        ballsDict.get(id).update_center()
-        ballsDict.get(id).element = ballsDict.get(id).create_element(["ball"])
-        ballsDict.get(id).element.textContent = id + ""
-        document.body.appendChild(ballsDict.get(id).element)
+        gameData.ballsDict.get(id).update_center()
+        gameData.ballsDict.get(id).element = gameData.ballsDict.get(id).create_element(["ball"])
+        gameData.ballsDict.get(id).element.textContent = id + ""
+        document.body.appendChild(gameData.ballsDict.get(id).element)
         
         ball_id_counter++;
         //console.log(balls[id].center_x,balls[id].center_y)
@@ -533,7 +534,7 @@ function generate_balls2(){
     row_counter++;
 
     for(let i = ball_id_counter-(count);i<ball_id_counter;i++){
-        if(ballsDict.get(i)){
+        if(gameData.ballsDict.get(i)){
            
         }
     }
@@ -579,7 +580,7 @@ function paste_ball(ball,angle){
     new_ball.color = gameObjects.cannon_ball.color
     new_ball.isKillable = true;
     let res = determine_zone(ball,angle)
-    ballsDict.set(new_ball.id,new_ball)
+    gameData.ballsDict.set(new_ball.id,new_ball)
     new_ball.x = res.x;
     new_ball.y = res.y;
     new_ball.update_center()
@@ -620,7 +621,7 @@ function debug_spawn_ball(x,y){
     ball.update_center()
     ball.element = ball.create_element(["ball"])
     document.body.appendChild(ball.element)
-    ballsDict.set(ball.id,ball)
+    gameData.ballsDict.set(ball.id,ball)
 }
 
 /**
