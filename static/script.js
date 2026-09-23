@@ -28,7 +28,8 @@ let new_balls = [] // Stores references to balls in the recently created row
 let signal_timeout = 50;
 let trace_interval;
 let traces = []
-
+let score = 0;
+let test_counter = 0;
 window.addEventListener("load",()=>{
     init_objects()
     document.addEventListener("keypress",(event)=>{
@@ -51,6 +52,9 @@ window.addEventListener("load",()=>{
         else
             gameFlags.useAimGuide = false;
     })
+    setInterval(() => {
+        document.getElementById("score").textContent = score + ""
+    }, 1000);
 
 })
 function test_obj(){
@@ -406,6 +410,8 @@ async function destroy_clusters(){
                     ball.death_animation()
                     ball.element.remove()
                     ballsDict.delete(ball.id)
+                    score+=100;
+                    document.getElementById("score").textContent = "" + score;
                 }
                 
             }
