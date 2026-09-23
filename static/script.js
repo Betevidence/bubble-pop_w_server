@@ -9,11 +9,11 @@ let gameObjects = {
 
 let gameFlags = {
     paused: false,
-    useAimGuide: true,
+    useAimGuide: false,
 }
 
 let gameData = {
-    ballsDict: new Map(),
+    ballsDict: new Map(), // Map. Key: Ball.id. Value: Ball
     ball_id_counter: 0,
     row_counter: 0,
     cluster_id_counter: 0,
@@ -26,12 +26,8 @@ const Colors = Object.freeze({
     BLUE: {name: "blue", value: "270deg"},
     GREEN: {name: "green", value: "140deg"}
 })
-/**
- * Map. Key: Ball.id. Value: Ball
- */
+
 let snapshotCluster = []
-//let gameData.ball_id_counter = 0;
-//let gameData.cluster_id_counter = 0;
 let signal_timeout = 50;
 let trace_interval;
 let traces = []
