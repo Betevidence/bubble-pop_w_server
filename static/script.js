@@ -708,4 +708,18 @@ function delete_traces(){
     }
 }
 
+/**
+ * Sets a cookie based on the current gamedata in order to store the current gamestate clientside
+ */
+function save_gamestate(){
+
+}
+
+/**
+ * Uses data set by save_gamestate() to restore the saved gamestate
+ */
+function restore_gamestate(){
+
+}
+
 
