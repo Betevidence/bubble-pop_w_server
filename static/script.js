@@ -10,6 +10,8 @@ let gameObjects = {
 let gameFlags = {
     paused: false,
     useAimGuide: false,
+    useAnimatedBackground: false,
+    useDeathParticles: false,
 }
 
 let gameData = {
@@ -19,6 +21,7 @@ let gameData = {
     cluster_id_counter: 0,
     score: 0,
     new_balls: [],  // Stores references to balls in the recently created row
+    intervals: []
 }
 
 const Colors = Object.freeze({
@@ -33,31 +36,9 @@ let trace_interval;
 let traces = []
 let test_counter = 0;
 window.addEventListener("load",()=>{
+    //restore_gamestate() <- Should go here or something
     init_objects()
-    document.addEventListener("keypress",(event)=>{
-        if(event.key === 'm'){
-            const modal = new bootstrap.Modal(document.getElementById("settingsModal")) // jQuery reference API removed :D
-            modal.show()
-            gameFlags.paused = true;
-            delete_traces()
-        }
-    })
-    document.getElementById("settingsModal").addEventListener("hidden.bs.modal",()=>{
-        setTimeout(() => {
-            gameFlags.paused = false;
-        }, 5);
-    })
-    let switchAim = document.getElementById("switchUseAimGuide")
-    switchAim.addEventListener("change",()=>{
-    if(switchAim.checked)
-            gameFlags.useAimGuide = true
-        else
-            gameFlags.useAimGuide = false;
-    })
-    setInterval(() => {
-        document.getElementById("score").textContent = gameData.score + ""
-    }, 1000);
-
+    init_interface()
 })
 function test_obj(){
     let testObj = document.createElement("div")
@@ -91,7 +72,7 @@ function init_objects(){
     document.body.appendChild(img)
 
     init_reticle()
-    init_background_rotation()
+    //init_background_rotation()
 }
 
 async function next() {
@@ -403,7 +384,8 @@ async function destroy_clusters(){
                     ball.color = "grey"
                     ball.update_element_color();
                     */
-                    ball.death_animation()
+                    if(gameFlags.useDeathParticles)
+                        ball.death_animation()
                     ball.element.remove()
                     gameData.ballsDict.delete(ball.id)
                     gameData.score+=100;
@@ -598,7 +580,6 @@ function mark_prediction(ball,angle){
     gameObjects.ball_mark.y = res.y;
     gameObjects.ball_mark.update_center()
     gameObjects.ball_mark.update_element_position()
-    console.log(gameObjects.ball_mark)
     
 }
 
@@ -663,30 +644,38 @@ function init_background_rotation(){
         clouds5: 0,
         clouds6: 0,
     }
-    setInterval(() => {
+    gameData.intervals.push(setInterval(() => {
         document.getElementById("backgroundBase").style.transform = "rotate(" + angles.base + "deg)"
         angles.base += 0.1
-    }, 100)
-    setInterval(() => {
+    }, 100))
+    gameData.intervals.push(setInterval(() => {
         document.getElementById("clouds3_1").style.transform = "rotate(" + angles.clouds3_1 + "deg)"
         angles.clouds3_1 -= 0.3
-    }, 75);
-    setInterval(() => {
+    }, 75));
+    gameData.intervals.push(setInterval(() => {
         document.getElementById("clouds3_2").style.transform = "rotate(" + angles.clouds3_2 + "deg)"
         angles.clouds3_2 -= 0.1
-    }, 200);
-    setInterval(() => {
+    }, 200));
+    gameData.intervals.push(setInterval(() => {
         document.getElementById("clouds4").style.transform = "rotate(" + angles.clouds4 + "deg)"
         angles.clouds4 -= 0.1
-    }, 50);
-    setInterval(() => {
+    }, 50));
+    gameData.intervals.push(setInterval(() => {
         document.getElementById("clouds5").style.transform = "rotate(" + angles.clouds5 + "deg)"
         angles.clouds5 -= 0.1
-    }, 80);
-    setInterval(() => {
+    }, 80))
+    gameData.intervals.push(setInterval(() => {
         document.getElementById("clouds6").style.transform = "rotate(" + angles.clouds6 + "deg)"
         angles.clouds6 -= 0.1
-    }, 150);
+    }, 150))
+
+}
+
+function cancel_background_rotation(){
+    if(gameData.intervals){
+        for(let interval of gameData.intervals)
+            console.log(clearInterval(interval))
+    }
 }
 
 function spawn_trace(){
@@ -722,6 +711,52 @@ function save_gamestate(){
  */
 function restore_gamestate(){
 
+}
+
+function init_interface(){
+    document.addEventListener("keypress",(event)=>{
+        if(event.key === 'm'){
+            const modal = new bootstrap.Modal(document.getElementById("settingsModal")) // jQuery reference API removed :D
+            modal.show()
+            gameFlags.paused = true;
+            delete_traces()
+        }
+    })
+    document.getElementById("settingsModal").addEventListener("hidden.bs.modal",()=>{
+        setTimeout(() => {
+            gameFlags.paused = false;
+        }, 5);
+    })
+    let switchAim = document.getElementById("switchUseAimGuide")
+    switchAim.addEventListener("change",()=>{
+    if(switchAim.checked)
+            gameFlags.useAimGuide = true
+    else
+            gameFlags.useAimGuide = false;
+    })
+    let switchAnimatedBackground = document.getElementById("switchUseAnimatedBackground")
+    switchAnimatedBackground.addEventListener("change",()=>{
+        if(switchAnimatedBackground.checked){
+            gameFlags.useAnimatedBackground = true;
+            init_background_rotation()
+        }
+        else{
+            console.log("cancel")
+            gameFlags.useAnimatedBackground = false;
+            cancel_background_rotation()
+        }
+
+    })
+    let switchDeathParticles = document.getElementById("switchUseDeathParticles")
+    switchDeathParticles.addEventListener("change",()=>{
+        if(switchDeathParticles.checked)
+            gameFlags.useDeathParticles = true;
+        else
+            gameFlags.useDeathParticles = false;
+    })
+    setInterval(() => {
+        document.getElementById("score").textContent = gameData.score + ""
+    }, 1000);
 }
 
 
