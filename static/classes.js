@@ -61,6 +61,7 @@ class Ball extends BaseObject {
     if(DEBUG_SHOW_BALL_DATA){
       temp = document.createElement("div")
       temp.classList.add("ballDebug")
+      temp.textContent += this.id + this.isKillable.toString()
     }
     else{
       temp = document.createElement("img");
@@ -79,16 +80,15 @@ class Ball extends BaseObject {
 
   move_down(steps) {
     let moved = 0;
-    let rate = 3;
     let interval = setInterval(() => {
-      if (moved < 45 * steps) {
-        this.y += rate;
+      if (moved < MOVE_LENGTH * steps) {
+        this.y += MOVE_PIXELS;
         this.element.style.top = this.y + "px";
-        moved += rate;
+        moved += MOVE_PIXELS;
       } else {
         clearInterval(interval);}
         this.update_center();
-    }, 25);
+    }, MOVE_INTERVAL);
 
   }
 
@@ -136,8 +136,6 @@ class Cannon extends BaseObject {
   rotation(event) {
     if(gameFlags.paused)
       return;
-    //console.log(event.x + " " + event.y)
-    //console.log(this.center_x,this.center_y)
     let pos_x = event.x - this.center_x;
     let pos_y = event.y - this.center_y;
     let deg = (Math.atan2(pos_y,pos_x) * (180 / Math.PI) + 90);
@@ -170,8 +168,6 @@ class Cannon extends BaseObject {
     document.body.appendChild(gameObjects.cannon_ball.element);
 
     setInterval(gameObjects.cannon_ball.move, 3);
-
-    //console.log(angle)
   }
 
   shoot_ghost(event){
@@ -209,9 +205,13 @@ class Cannon extends BaseObject {
 
   stock_load(){
     for(let i = 0;i<4;i++){
-      if(this.stock[i]==null){
-        this.stock.push(random_property(Colors))
-        
+      if(DEBUG_USE_HARDCODE_STOCK)
+        this.stock.push(Colors.GREEN)
+      else{
+        if(this.stock[i]==null){
+          this.stock.push(random_property(Colors))
+          
+        }
       }
     }
     document.getElementById("currentColor").textContent = this.stock[0].name

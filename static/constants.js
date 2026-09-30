@@ -3,6 +3,7 @@ const BALL_HEIGHT = 50;
 const DEBUG_SHOW_BALL_DATA = false
 const DEBUG_SHOW_CENTERS = false
 const DEBUG_SHOW_CENTERS_TIMEOUT = 2000
+const DEBUG_USE_HARDCODE_STOCK = false;
 
 
 const CREATION_X = 500; // Upper corner of ball spawnzone
@@ -27,4 +28,8 @@ const DETECTION_FREQUENCY_GHOST = 3
 
 const COLOR_GROUP_BASE = -0.15
 const COLOR_GROUP_OFFSET = 0.05
+
+const MOVE_PIXELS = 3;
+const MOVE_LENGTH = 45;
+const MOVE_INTERVAL = 25;
 

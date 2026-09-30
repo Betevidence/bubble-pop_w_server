@@ -674,7 +674,7 @@ function init_background_rotation(){
 function cancel_background_rotation(){
     if(gameData.intervals){
         for(let interval of gameData.intervals)
-            console.log(clearInterval(interval))
+            clearInterval(interval)
     }
 }
 
