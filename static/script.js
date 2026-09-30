@@ -12,6 +12,7 @@ let gameFlags = {
     useAimGuide: false,
     useAnimatedBackground: false,
     useDeathParticles: false,
+    useRestored: false,
 }
 
 let gameData = {
@@ -21,7 +22,8 @@ let gameData = {
     cluster_id_counter: 0,
     score: 0,
     new_balls: [],  // Stores references to balls in the recently created row
-    intervals: []
+    intervals: [],
+    stock: [],
 }
 
 const Colors = Object.freeze({
@@ -36,7 +38,7 @@ let trace_interval;
 let traces = []
 let test_counter = 0;
 window.addEventListener("load",()=>{
-    //restore_gamestate() <- Should go here or something
+    restore_gamestate() //<- Should go here or something
     init_objects()
     init_interface()
 })
@@ -57,12 +59,17 @@ function init_objects(){
     gameObjects.cannon.element = gameObjects.cannon.create_element(["cannon"])
     gameObjects.cannon.update_element_position()
     gameObjects.cannon.element.classList.add("cannon");
+    if(gameFlags.useRestored){
+        gameObjects.cannon.stock = [ ...gameData.stock ]
+    }
     gameObjects.cannon.stock_load();
     document.body.appendChild(gameObjects.cannon.element);
     window.addEventListener("mousemove",gameObjects.cannon.rotation)
     window.addEventListener("click",gameObjects.cannon.shoot)
-    generate_balls2()
-    next()
+    if(!gameFlags.useRestored){
+        generate_balls2()
+        next()
+    }
     generate_walls()
     setInterval(check_collision, DETECTION_FREQUENCY);
     setInterval(check_collision_ghost,DETECTION_FREQUENCY_GHOST)
@@ -81,17 +88,23 @@ async function next() {
         ball.isKillable = true;
     }
 
+    
     setTimeout(() => {
         move_balls()
     }, 50);
 
+    let save_timer = (MOVE_LENGTH/MOVE_PIXELS)*MOVE_INTERVAL // Calculate delay based on the time to completely move the balls
     setTimeout(() => {
         generate_balls2()
         setTimeout(() => {
+            save_gamestate()
             group_balls()
             calculate_clusters()
+        }, save_timer);
+        setTimeout(() => {
         }, 25);
     }, 50);
+    
     
 }
 /**
@@ -703,14 +716,77 @@ function delete_traces(){
  * Sets a cookie based on the current gamedata in order to store the current gamestate clientside
  */
 function save_gamestate(){
+    gameData.stock = gameObjects.cannon.stock;
+    let gameData_intermediary = { ...gameData };
+    gameData_intermediary.ballsDict = new Map(gameData.ballsDict) // Make new map, notation above didn't work expected (does not duplicate Map values)
+    for(let ball of gameData_intermediary.ballsDict.values()){
+        ball.adjacent = [] // Remove adjacent to avoid circular references
+    }
+    gameData_intermediary.ballsDict = Array.from(gameData_intermediary.ballsDict)
+    console.log(gameData_intermediary)
 
+    document.cookie = "gameData=" + JSON.stringify(gameData_intermediary)
+    let gameFlags_intermediary = { ...gameFlags }
+    delete gameFlags_intermediary.paused;
+    delete gameFlags_intermediary.useRestored;
+    document.cookie = "gameFlags=" + JSON.stringify(gameFlags_intermediary)
 }
 
 /**
  * Uses data set by save_gamestate() to restore the saved gamestate
  */
 function restore_gamestate(){
+    /**
+     * Recreate balls
+     * Set score
+     */
+    let cookies = decodeURIComponent(document.cookie).split(';')
+    let gameData_intermediary;
+    gameFlags.useRestored = false;
+    for(let cookie of cookies){
+        let name = cookie.substring(0,cookie.indexOf('=')).trim()
+        if(name=="gameData"){
+            gameData_intermediary = JSON.parse(cookie.substring(cookie.indexOf('=')+1))
+            gameFlags.useRestored = true;
+            for(let entry of gameData_intermediary.ballsDict){
+                let new_ball = new Ball(entry[1].id)
+                new_ball.color = entry[1].color;
+                new_ball.isMarked = entry[1].isMarked;
+                new_ball.isKillable = entry[1].isKillable;
+                new_ball.x = entry[1].x;
+                new_ball.y = entry[1].y;
+                new_ball.update_center()
+                new_ball.element = new_ball.create_element(["ball"])
+                document.body.appendChild(new_ball.element)
+                gameData.ballsDict.set(entry[0],new_ball)
+            }
+            gameData.ball_id_counter = gameData_intermediary.ball_id_counter;
+            gameData.cluster_id_counter = gameData_intermediary.cluster_id_counter;
+            gameData.row_counter = gameData_intermediary.row_counter;
+            gameData.score = gameData_intermediary.score;
+            //gameData.new_balls = [ ...gameData_intermediary.new_balls ]
+            for(let entry of gameData_intermediary.new_balls){
+                gameData.new_balls.push(gameData.ballsDict.get(entry.id))
+            }
+            gameData.stock = gameData_intermediary.stock;
+            group_balls()
+            calculate_clusters()
 
+        }
+        else if(name=="gameFlags"){
+            gameFlags_intermediary = JSON.parse(cookie.substring(cookie.indexOf('=')+1))
+            gameFlags.useAimGuide = gameFlags_intermediary.useAimGuide;
+            gameFlags.useAnimatedBackground = gameFlags_intermediary.useAnimatedBackground;
+            gameFlags.useDeathParticles = gameFlags_intermediary.useDeathParticles
+
+        }
+     }
+    /*
+    gameData.ballsDict.get(id).update_center()
+    gameData.ballsDict.get(id).element = gameData.ballsDict.get(id).create_element(["ball"])
+    gameData.ballsDict.get(id).element.textContent = id + ""
+    document.body.appendChild(gameData.ballsDict.get(id).element)
+    */
 }
 
 function init_interface(){
