@@ -714,9 +714,20 @@ function restore_gamestate(){
 }
 
 function init_interface(){
+    let switchAim = document.getElementById("switchUseAimGuide")
+    let switchAnimatedBackground = document.getElementById("switchUseAnimatedBackground")
+    let switchDeathParticles = document.getElementById("switchUseDeathParticles")
+    if(gameFlags.useAimGuide)
+        switchAim.checked = true;
+    if(gameFlags.useAnimatedBackground){
+        switchAnimatedBackground.checked = true;
+        init_background_rotation()
+    }
+    if(gameFlags.useDeathParticles)
+        switchDeathParticles.checked = true;
+    const modal = new bootstrap.Modal(document.getElementById("settingsModal")) // jQuery reference API removed :D
     document.addEventListener("keypress",(event)=>{
         if(event.key === 'm'){
-            const modal = new bootstrap.Modal(document.getElementById("settingsModal")) // jQuery reference API removed :D
             modal.show()
             gameFlags.paused = true;
             delete_traces()
@@ -725,16 +736,18 @@ function init_interface(){
     document.getElementById("settingsModal").addEventListener("hidden.bs.modal",()=>{
         setTimeout(() => {
             gameFlags.paused = false;
+            let gameFlags_intermediary = { ...gameFlags }
+            delete gameFlags_intermediary.paused;
+            delete gameFlags_intermediary.useRestored;
+            document.cookie = "gameFlags=" + JSON.stringify(gameFlags_intermediary)
         }, 5);
     })
-    let switchAim = document.getElementById("switchUseAimGuide")
     switchAim.addEventListener("change",()=>{
-    if(switchAim.checked)
-            gameFlags.useAimGuide = true
-    else
-            gameFlags.useAimGuide = false;
+        if(switchAim.checked)
+                gameFlags.useAimGuide = true
+        else
+                gameFlags.useAimGuide = false;
     })
-    let switchAnimatedBackground = document.getElementById("switchUseAnimatedBackground")
     switchAnimatedBackground.addEventListener("change",()=>{
         if(switchAnimatedBackground.checked){
             gameFlags.useAnimatedBackground = true;
@@ -747,7 +760,6 @@ function init_interface(){
         }
 
     })
-    let switchDeathParticles = document.getElementById("switchUseDeathParticles")
     switchDeathParticles.addEventListener("change",()=>{
         if(switchDeathParticles.checked)
             gameFlags.useDeathParticles = true;
@@ -758,5 +770,3 @@ function init_interface(){
         document.getElementById("score").textContent = gameData.score + ""
     }, 1000);
 }
-
-
