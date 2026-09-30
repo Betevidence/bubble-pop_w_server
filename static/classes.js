@@ -332,7 +332,7 @@ class Signal {
           element &&
           !element.isMarked &&
           element.isKillable &&
-          element.color == this.currentBall.color
+          element.color === this.currentBall.color
         ) {
           element.isMarked = true;
           let temp = new Signal(element)
@@ -348,7 +348,6 @@ class Signal {
         gameData.ballsDict.get(this.currentBall.id).element.remove();
         gameData.ballsDict.delete(this.currentBall.id)
         gameData.score += 100;
-        document.getElementById("score") = gameData.score + ""
       }, signal_timeout);
       signal_timeout+=10;
 
