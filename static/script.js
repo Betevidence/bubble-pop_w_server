@@ -26,6 +26,9 @@ let gameData = {
     stock: [],
 }
 
+let animations = []
+
+
 const Colors = Object.freeze({
     RED: {name: "red", value: "0deg"},
     BLUE: {name: "blue", value: "270deg"},
@@ -38,6 +41,7 @@ let trace_interval;
 let traces = []
 let test_counter = 0;
 window.addEventListener("load",()=>{
+    preload_animations()
     restore_gamestate() //<- Should go here or something
     init_objects()
     init_interface()
@@ -846,3 +850,17 @@ function init_interface(){
         document.getElementById("score").textContent = gameData.score + ""
     }, 1000);
 }
+function preload_animations(){
+    let temp_arr = []
+    for(let i_animation = 1;i_animation <= ANIMATIONS_COUNT;i_animation++){
+        temp_arr = []
+        for(let i_frame = 1;i_frame <= ANIMATIONS_FRAMES;i_frame++){
+            let temp_img = new Image()
+            let frame_string = String(i_frame).padStart(2,'0')
+            temp_img.src = "static/images/" + i_animation + "/" + "00" + frame_string + ".png"
+            temp_arr.push(temp_img)
+        }
+        animations.push(temp_arr)
+    }
+}
+

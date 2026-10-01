@@ -5,6 +5,8 @@ const DEBUG_SHOW_CENTERS = false
 const DEBUG_SHOW_CENTERS_TIMEOUT = 2000
 const DEBUG_USE_HARDCODE_STOCK = false;
 
+const ANIMATIONS_COUNT = 5
+const ANIMATIONS_FRAMES = 20
 
 const CREATION_X = 500; // Upper corner of ball spawnzone
 const CREATION_Y = 0; // Upper corner of ball spawnzone
