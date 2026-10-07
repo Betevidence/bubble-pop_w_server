@@ -3,10 +3,14 @@ const BALL_HEIGHT = 50;
 const DEBUG_SHOW_BALL_DATA = false
 const DEBUG_SHOW_CENTERS = false
 const DEBUG_SHOW_CENTERS_TIMEOUT = 2000
-const DEBUG_USE_HARDCODE_STOCK = false;
+const DEBUG_USE_HARDCODE_STOCK = true;
+const DEBUG_NO_RESTORE = true;
 
 const ANIMATIONS_COUNT = 5
 const ANIMATIONS_FRAMES = 20
+const DEATH_ANIMATION_WIDTH = 91
+const DEATH_ANIMATION_HEIGHT = 190
+const DEATH_ANIMATION_SCALE = 2.5;
 
 const CREATION_X = 500; // Upper corner of ball spawnzone
 const CREATION_Y = 0; // Upper corner of ball spawnzone
