@@ -44,7 +44,8 @@ let traces = []
 let test_counter = 0;
 window.addEventListener("load",()=>{
     preload_animations()
-    restore_gamestate() //<- Should go here or something
+    if(!DEBUG_NO_RESTORE)
+        restore_gamestate() //<- Should go here or something
     constant_clear_test()
     init_objects()
     init_interface()
