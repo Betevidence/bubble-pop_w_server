@@ -11,7 +11,7 @@ let gameFlags = {
     paused: false,
     useAimGuide: false,
     useAnimatedBackground: false,
-    useDeathParticles: false,
+    useDeathParticles: true,
     useRestored: false,
 }
 
@@ -28,6 +28,7 @@ let gameData = {
 
 let animations = []
 
+const canvas = document.getElementById("canvas")
 
 const Colors = Object.freeze({
     RED: {name: "red", value: "0deg"},
@@ -35,6 +36,7 @@ const Colors = Object.freeze({
     GREEN: {name: "green", value: "140deg"}
 })
 
+let clearing = true;
 let snapshotCluster = []
 let signal_timeout = 50;
 let trace_interval;
@@ -43,6 +45,7 @@ let test_counter = 0;
 window.addEventListener("load",()=>{
     preload_animations()
     restore_gamestate() //<- Should go here or something
+    constant_clear_test()
     init_objects()
     init_interface()
 })
@@ -88,6 +91,7 @@ function init_objects(){
 
 async function next() {
     delete_traces()
+    //setTimeout(end_clearing, 5000);
     for(let ball of gameData.new_balls){
         ball.isKillable = true;
     }
@@ -186,6 +190,7 @@ async function check_collision(){
             return;
         }
 
+        //start_clearing()
         snapshotCluster = get_cluster(gameData.ballsDict.get(id).clusterId)
         //console.log("Snapshot cluster:",snapshotCluster)
         let startSignal = new Signal(gameData.ballsDict.get(id))
@@ -850,6 +855,7 @@ function init_interface(){
         document.getElementById("score").textContent = gameData.score + ""
     }, 1000);
 }
+
 function preload_animations(){
     let temp_arr = []
     for(let i_animation = 1;i_animation <= ANIMATIONS_COUNT;i_animation++){
@@ -864,3 +870,23 @@ function preload_animations(){
     }
 }
 
+function start_clearing(){
+    let ctx = canvas.getContext('2d')
+    if(clearing){
+        ctx.clearRect(0,0,canvas.width,canvas.height)
+        requestAnimationFrame(start_clearing)
+    }
+}
+
+function end_clearing(){
+    clearing = false;
+    setTimeout(() => {
+        clearing = true;
+    }, 50);
+}
+
+function constant_clear_test(){ //Note: Seems to be fine for performance, will stick with it for now
+    let ctx = canvas.getContext('2d')
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    requestAnimationFrame(constant_clear_test)
+}

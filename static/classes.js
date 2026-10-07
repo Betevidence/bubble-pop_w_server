@@ -93,24 +93,21 @@ class Ball extends BaseObject {
   }
 
   death_animation(){
-    let image = document.createElement("img");
-    image.classList.add("ball")
-    image.style.filter = "hue-rotate(" + this.color + ")"
-    image.style.height = "340px"
+    let ctx = canvas.getContext('2d')
     let k = 1;
-    let timer = setInterval(animation,30);
-    image.style.top = this.y + "px";
-    image.style.left = this.x - 60 + "px";
-    document.body.appendChild(image)
-    let random = Math.round((Math.random()*4)+1)
-    function animation(){
-        let k_string = String(k).padStart(2,'0')
-        if(k>=0){
-            image.src = "static/images/" + random + "/" + "00" + k_string + ".png"
-        }
-        if(k>19){
-            image.remove()
-            clearInterval(timer)
+    let random = Math.round((Math.random()*4))
+    
+    let color = "hue-rotate(" + this.color + ")";
+    let center_x = this.center_x;
+    let center_y = this.center_y;
+    animation()
+    function animation(timestamp){ //TODO: Maybe render larger animations for less distortion
+        ctx.filter = color
+        if(k>=0 && k<20){
+            let width = DEATH_ANIMATION_WIDTH * DEATH_ANIMATION_SCALE;
+            let height = DEATH_ANIMATION_HEIGHT * DEATH_ANIMATION_SCALE;
+            ctx.drawImage(animations[random][k],center_x-(width/2),center_y-(BALL_HEIGHT/2),width,height)
+            requestAnimationFrame(animation)
         }
         k++;
 
