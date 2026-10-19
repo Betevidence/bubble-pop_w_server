@@ -27,6 +27,7 @@ let gameData = {
 }
 
 let animations = []
+let ball_sprite;
 
 const canvas = document.getElementById("canvas")
 
@@ -36,17 +37,22 @@ const Colors = Object.freeze({
     GREEN: {name: "green", value: "140deg"}
 })
 
-let clearing = true;
+let clearing = false;
+let ball_sprites = new Map()
+let death_animations = new Map()
 let snapshotCluster = []
 let signal_timeout = 50;
 let trace_interval;
 let traces = []
 let test_counter = 0;
+let isMoving = true;
 window.addEventListener("load",()=>{
     preload_animations()
+    ball_sprite = new Image()
+    ball_sprite.src = "static/images/ball16.png"
+    preload_ball_sprites()
     if(!DEBUG_NO_RESTORE)
         restore_gamestate() //<- Should go here or something
-    constant_clear_test()
     init_objects()
     init_interface()
 })
@@ -75,6 +81,7 @@ function init_objects(){
     window.addEventListener("mousemove",gameObjects.cannon.rotation)
     window.addEventListener("click",gameObjects.cannon.shoot)
     if(!gameFlags.useRestored){
+        animation_test()
         generate_balls2()
         next()
     }
@@ -92,14 +99,12 @@ function init_objects(){
 
 async function next() {
     delete_traces()
-    //setTimeout(end_clearing, 5000);
     for(let ball of gameData.new_balls){
         ball.isKillable = true;
     }
-
     
     setTimeout(() => {
-        move_balls()
+        isMoving = true;
     }, 50);
 
     let save_timer = (MOVE_LENGTH/MOVE_PIXELS)*MOVE_INTERVAL // Calculate delay based on the time to completely move the balls
@@ -168,6 +173,7 @@ async function check_collision(){
     if(gameObjects.cannon_ball && (gameObjects.cannon_ball.center_y>1000 || gameObjects.cannon_ball.center_y < 0)){{
         gameObjects.cannon_ball.element.remove()
         gameObjects.cannon_ball = null;
+        animation_test()
         next()
     }
     }
@@ -181,17 +187,17 @@ async function check_collision(){
     // Create snapshotCluster to calculate what balls should be deleted when split clusters are created
     let id = check_balls()
     if(id >= 0){
+        gameObjects.cannon_ball.element.remove()
+        animation_test()
         if(DEBUG_SHOW_CENTERS)
             debug_visualize_centers(gameData.ballsDict.get(id),gameObjects.cannon_ball)
         if(gameData.ballsDict.get(id).color !== gameObjects.cannon_ball.color){
             paste_ball(gameData.ballsDict.get(id),get_angle(gameData.ballsDict.get(id),gameObjects.cannon_ball))
-            gameObjects.cannon_ball.element.remove()
             gameObjects.cannon_ball = null;
             next()
             return;
         }
 
-        //start_clearing()
         snapshotCluster = get_cluster(gameData.ballsDict.get(id).clusterId)
         //console.log("Snapshot cluster:",snapshotCluster)
         let startSignal = new Signal(gameData.ballsDict.get(id))
@@ -409,7 +415,6 @@ async function destroy_clusters(){
                     */
                     if(gameFlags.useDeathParticles)
                         ball.death_animation()
-                    ball.element.remove()
                     gameData.ballsDict.delete(ball.id)
                     gameData.score+=100;
                     document.getElementById("score").textContent = "" + gameData.score;
@@ -522,10 +527,8 @@ function generate_balls2(){
         gameData.ballsDict.get(id).update_center()
         gameData.ballsDict.get(id).element = gameData.ballsDict.get(id).create_element(["ball"])
         gameData.ballsDict.get(id).element.textContent = id + ""
-        document.body.appendChild(gameData.ballsDict.get(id).element)
         
         gameData.ball_id_counter++;
-        //console.log(balls[id].center_x,balls[id].center_y)
     }
     gameData.row_counter++;
 
@@ -580,11 +583,11 @@ function paste_ball(ball,angle){
     new_ball.x = res.x;
     new_ball.y = res.y;
     new_ball.update_center()
-    new_ball.element = new_ball.create_element(["ball"])
+    //new_ball.element = new_ball.create_element(["ball"])
     group_balls()
     calculate_clusters()
 
-    document.body.appendChild(new_ball.element)
+    //document.body.appendChild(new_ball.element)
 
 }
 
@@ -820,17 +823,28 @@ function init_interface(){
     }, 1000);
 }
 
-function preload_animations(){
-    let temp_arr = []
-    for(let i_animation = 1;i_animation <= ANIMATIONS_COUNT;i_animation++){
-        temp_arr = []
-        for(let i_frame = 1;i_frame <= ANIMATIONS_FRAMES;i_frame++){
-            let temp_img = new Image()
-            let frame_string = String(i_frame).padStart(2,'0')
-            temp_img.src = "static/images/" + i_animation + "/" + "00" + frame_string + ".png"
-            temp_arr.push(temp_img)
+function animation_test(){
+
+    let ctx = canvas.getContext('2d')
+    let k = 0;
+    let moved = 0;
+    animate()
+    function animate(){
+        if(k<50){
+            ctx.clearRect(0,0,canvas.width,canvas.height)
+            if(isMoving && moved < MOVE_LENGTH)
+                moved += MOVE_PIXELS;
+            for(let ball of gameData.ballsDict.values()){
+                if(isMoving && ball.isKillable && moved < MOVE_LENGTH){
+                    ball.y += MOVE_PIXELS;
+                    ball.update_center();
+                }
+                ball.draw_sprite()
+            }
+            requestAnimationFrame(animate)
         }
-        animations.push(temp_arr)
+        k++;
+
     }
 }
 
@@ -839,6 +853,18 @@ function start_clearing(){
     if(clearing){
         ctx.clearRect(0,0,canvas.width,canvas.height)
         requestAnimationFrame(start_clearing)
+function preload_ball_sprites(){
+    for(let attribute of Object.values(Colors)){
+        const temp_canvas = document.createElement("canvas")
+        temp_canvas.width = 16;
+        temp_canvas.height = 16;
+
+        const ctx = temp_canvas.getContext('2d')
+        ctx.filter = "hue-rotate(" + attribute.value + ")";
+        ctx.drawImage(ball_sprite,0,0,16,16)
+        console.log(temp_canvas.toDataURL())
+
+        ball_sprites.set(attribute.value,temp_canvas)
     }
 }
 
@@ -847,6 +873,41 @@ function end_clearing(){
     setTimeout(() => {
         clearing = true;
     }, 50);
+/*
+Plan: Use a map: key -> hue, value -> 2d array containing the different versions
+*/
+async function preload_animations(){
+    let temp_arr = []
+    let temp_arr_2d = []
+    for(let attribute of Object.values(Colors)){
+        temp_arr_2d = []
+        for(let i_animation = 1;i_animation <= ANIMATIONS_COUNT;i_animation++){
+            temp_arr = []
+            for(let i_frame = 1;i_frame <= ANIMATIONS_FRAMES;i_frame++){
+                let frame_string = String(i_frame).padStart(2,'0')
+                
+                const temp_canvas = await new Promise((resolve) => {
+                    let temp_img = new Image()
+                    temp_img.src = "static/images/" + i_animation + "/" + "00" + frame_string + ".png"
+                    temp_img.onload = () => { // Needs to be async since images load to slow
+                        const canvas = document.createElement("canvas")
+                        canvas.width = 91; // image width
+                        canvas.height = 190; // image height
+                        const ctx = canvas.getContext("2d")
+                        ctx.imageSmoothingEnabled = false;
+                        ctx.filter = "hue-rotate(" + attribute.value + ")";
+                        ctx.drawImage(temp_img,0,0,91,190)
+                        resolve(canvas)
+                    }
+                })
+
+                temp_arr.push(temp_canvas)
+            }
+            temp_arr_2d.push(temp_arr)
+            animations.push(temp_arr)
+        }
+        death_animations.set(attribute.value,temp_arr_2d)
+    }
 }
 
 function constant_clear_test(){ //Note: Seems to be fine for performance, will stick with it for now

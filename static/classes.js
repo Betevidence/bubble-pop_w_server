@@ -54,6 +54,7 @@ class Ball extends BaseObject {
     this.isMarked = false;
     this.isKillable = false;
     this.adjacent = [];
+    this.isMoving = false;
 
   }
   create_element(classes) {
@@ -79,6 +80,7 @@ class Ball extends BaseObject {
   }
 
   move_down(steps) {
+    this.isMoving = true
     let moved = 0;
     let interval = setInterval(() => {
       if (moved < MOVE_LENGTH * steps) {
@@ -88,27 +90,35 @@ class Ball extends BaseObject {
       } else {
         clearInterval(interval);}
         this.update_center();
+        this.isMoving = false;
     }, MOVE_INTERVAL);
 
+  }
+
+  draw_sprite(){
+    let ctx = canvas.getContext('2d')
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(ball_sprites.get(this.color),this.x,this.y,this.width,this.height)
   }
 
   death_animation(){
     let ctx = canvas.getContext('2d')
     let k = 1;
     let random = Math.round((Math.random()*4))
-    
-    let color = "hue-rotate(" + this.color + ")";
+    let color = this.color
     let center_x = this.center_x;
     let center_y = this.center_y;
     animation()
-    function animation(timestamp){ //TODO: Maybe render larger animations for less distortion
-        ctx.filter = color
+    function animation(timestamp){
         if(k>=0 && k<20){
             let width = DEATH_ANIMATION_WIDTH * DEATH_ANIMATION_SCALE;
             let height = DEATH_ANIMATION_HEIGHT * DEATH_ANIMATION_SCALE;
-            ctx.drawImage(animations[random][k],center_x-(width/2),center_y-(BALL_HEIGHT/2),width,height)
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(death_animations.get(color)[random][k],center_x-(width/2),center_y-(BALL_HEIGHT/2),91*3,190*3)
             requestAnimationFrame(animation)
-        }
+          }
+          else
+            pending_animations.delete(animation_id)
         k++;
 
     }
