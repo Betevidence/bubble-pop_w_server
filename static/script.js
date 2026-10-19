@@ -195,7 +195,7 @@ async function check_collision(){
             next()
             return;
         }
-
+        
         snapshotCluster = get_cluster(gameData.ballsDict.get(id).clusterId)
         //console.log("Snapshot cluster:",snapshotCluster)
         let startSignal = new Signal(gameData.ballsDict.get(id))
@@ -203,9 +203,7 @@ async function check_collision(){
         gameObjects.cannon_ball.element.remove()
         gameObjects.cannon_ball = null;
         await destroy_clusters();
-        setTimeout(() => {
-            next();
-        }, 70);
+        next();
     }
 
 
