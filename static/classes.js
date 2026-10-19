@@ -117,8 +117,6 @@ class Ball extends BaseObject {
             ctx.drawImage(death_animations.get(color)[random][k],center_x-(width/2),center_y-(BALL_HEIGHT/2),91*3,190*3)
             requestAnimationFrame(animation)
           }
-          else
-            pending_animations.delete(animation_id)
         k++;
 
     }
