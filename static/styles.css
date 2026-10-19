@@ -56,3 +56,9 @@ img {
     top: -60%;
     left: -10%;
 }
+
+#sample{
+    position: absolute;
+    top: 0px;
+    left: 960px;
+}
