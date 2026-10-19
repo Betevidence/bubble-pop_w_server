@@ -352,7 +352,6 @@ class Signal {
       setTimeout(() => {     
         if(gameFlags.useDeathParticles)
           gameData.ballsDict.get(this.currentBall.id).death_animation()
-        gameData.ballsDict.get(this.currentBall.id).element.remove();
         gameData.ballsDict.delete(this.currentBall.id)
         gameData.score += 100;
       }, signal_timeout);
@@ -370,7 +369,7 @@ class ClusteringSignal {
   async propagate() {
     if(this.currentBall && this.currentBall.isKillable){
       this.currentBall.isMarked = true;
-      this.currentBall.element.textContent = this.currentBall.id + "-" + this.clusterId
+      //this.currentBall.element.textContent = this.currentBall.id + "-" + this.clusterId
       this.currentBall.clusterId = this.clusterId;
       for(let element of this.currentBall.adjacent){
         if (element && !element.isMarked) {

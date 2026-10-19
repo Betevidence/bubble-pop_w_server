@@ -118,8 +118,6 @@ async function next() {
         setTimeout(() => {
         }, 25);
     }, 50);
-    
-    
 }
 /**
  * Set isMarked for all balls to FALSE
@@ -699,7 +697,6 @@ function save_gamestate(){
         ball.adjacent = [] // Remove adjacent to avoid circular references
     }
     gameData_intermediary.ballsDict = Array.from(gameData_intermediary.ballsDict)
-    console.log(gameData_intermediary)
 
     document.cookie = "gameData=" + JSON.stringify(gameData_intermediary)
     let gameFlags_intermediary = { ...gameFlags }
@@ -848,11 +845,6 @@ function animation_test(){
     }
 }
 
-function start_clearing(){
-    let ctx = canvas.getContext('2d')
-    if(clearing){
-        ctx.clearRect(0,0,canvas.width,canvas.height)
-        requestAnimationFrame(start_clearing)
 function preload_ball_sprites(){
     for(let attribute of Object.values(Colors)){
         const temp_canvas = document.createElement("canvas")
@@ -868,11 +860,6 @@ function preload_ball_sprites(){
     }
 }
 
-function end_clearing(){
-    clearing = false;
-    setTimeout(() => {
-        clearing = true;
-    }, 50);
 /*
 Plan: Use a map: key -> hue, value -> 2d array containing the different versions
 */
@@ -910,8 +897,4 @@ async function preload_animations(){
     }
 }
 
-function constant_clear_test(){ //Note: Seems to be fine for performance, will stick with it for now
-    let ctx = canvas.getContext('2d')
-    ctx.clearRect(0,0,canvas.width,canvas.height)
-    requestAnimationFrame(constant_clear_test)
-}
+
