@@ -669,7 +669,7 @@ function spawn_trace(){
 
 function delete_traces(){
     if(gameObjects.ball_mark){
-        gameObjects.ball_mark.x = -100
+        gameObjects.ball_mark.x = -100; // Any coords to put them off-screen
         gameObjects.ball_mark.y = -100;
         gameObjects.ball_mark.update_center()
         gameObjects.ball_mark.update_element_position()
@@ -814,7 +814,6 @@ function init_interface(){
 }
 
 function animation_test(timestamp_base){
-
     let ctx = canvas.getContext('2d')
     let k = 0;
     let moved = 0;
@@ -822,7 +821,7 @@ function animation_test(timestamp_base){
     requestAnimationFrame(animate)
     function animate(timestamp){
         k = Math.floor((timestamp-zero)/ANIMATION_FRAME_TIMING)
-        if(k<50){
+        if(k<ANIMATION_DURATION){
             ctx.clearRect(0,0,canvas.width,canvas.height)
             if(isMoving && moved < MOVE_LENGTH)
                 moved += MOVE_PIXELS;
@@ -842,12 +841,12 @@ function animation_test(timestamp_base){
 function preload_ball_sprites(){
     for(let attribute of Object.values(Colors)){
         const temp_canvas = document.createElement("canvas")
-        temp_canvas.width = 16;
-        temp_canvas.height = 16;
+        temp_canvas.width = BALL_SPRITE_WIDTH;
+        temp_canvas.height = BALL_SPRITE_HEIGHT;
 
         const ctx = temp_canvas.getContext('2d')
         ctx.filter = "hue-rotate(" + attribute.value + ")";
-        ctx.drawImage(ball_sprite,0,0,16,16)
+        ctx.drawImage(ball_sprite,0,0,BALL_SPRITE_WIDTH,BALL_SPRITE_HEIGHT)
         console.log(temp_canvas.toDataURL())
 
         ball_sprites.set(attribute.value,temp_canvas)
@@ -870,14 +869,14 @@ async function preload_animations(){
                 const temp_canvas = await new Promise((resolve) => {
                     let temp_img = new Image()
                     temp_img.src = "static/images/" + i_animation + "/" + "00" + frame_string + ".png"
-                    temp_img.onload = () => { // Needs to be async since images load to slow
+                    temp_img.onload = () => { // Needs to be async since images load too slow
                         const canvas = document.createElement("canvas")
-                        canvas.width = 91; // image width
-                        canvas.height = 190; // image height
+                        canvas.width = DEATH_ANIMATION_WIDTH; // image width
+                        canvas.height = DEATH_ANIMATION_HEIGHT; // image height
                         const ctx = canvas.getContext("2d")
                         ctx.imageSmoothingEnabled = false;
                         ctx.filter = "hue-rotate(" + attribute.value + ")";
-                        ctx.drawImage(temp_img,0,0,91,190)
+                        ctx.drawImage(temp_img,0,0,DEATH_ANIMATION_WIDTH,DEATH_ANIMATION_HEIGHT)
                         resolve(canvas)
                     }
                 })
