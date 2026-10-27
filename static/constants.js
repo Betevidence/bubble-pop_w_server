@@ -44,4 +44,3 @@ const MOVE_PIXELS = 3;
 const MOVE_LENGTH = 45;
 const MOVE_INTERVAL = 25;
 
-

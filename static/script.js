@@ -82,7 +82,7 @@ function init_objects(){
     window.addEventListener("mousemove",gameObjects.cannon.rotation)
     window.addEventListener("click",gameObjects.cannon.shoot)
     if(!gameFlags.useRestored){
-        animation_test()
+        requestAnimationFrame((t) => animation_test(t))
         generate_balls2()
         next()
     }
@@ -172,7 +172,7 @@ async function check_collision(){
     if(gameObjects.cannon_ball && (gameObjects.cannon_ball.center_y>1000 || gameObjects.cannon_ball.center_y < 0)){{
         gameObjects.cannon_ball.element.remove()
         gameObjects.cannon_ball = null;
-        animation_test()
+        requestAnimationFrame((t) => animation_test(t))
         next()
     }
     }
@@ -187,7 +187,7 @@ async function check_collision(){
     let id = check_balls()
     if(id >= 0){
         gameObjects.cannon_ball.element.remove()
-        animation_test()
+        requestAnimationFrame((t) => animation_test(t))
         if(DEBUG_SHOW_CENTERS)
             debug_visualize_centers(gameData.ballsDict.get(id),gameObjects.cannon_ball)
         if(gameData.ballsDict.get(id).color !== gameObjects.cannon_ball.color){
@@ -813,13 +813,15 @@ function init_interface(){
     }, 1000);
 }
 
-function animation_test(){
+function animation_test(timestamp_base){
 
     let ctx = canvas.getContext('2d')
     let k = 0;
     let moved = 0;
-    animate()
-    function animate(){
+    let zero = timestamp_base;
+    requestAnimationFrame(animate)
+    function animate(timestamp){
+        k = Math.floor((timestamp-zero)/ANIMATION_FRAME_TIMING)
         if(k<50){
             ctx.clearRect(0,0,canvas.width,canvas.height)
             if(isMoving && moved < MOVE_LENGTH)
@@ -833,7 +835,6 @@ function animation_test(){
             }
             requestAnimationFrame(animate)
         }
-        k++;
 
     }
 }
