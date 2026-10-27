@@ -101,15 +101,17 @@ class Ball extends BaseObject {
     ctx.drawImage(ball_sprites.get(this.color),this.x,this.y,this.width,this.height)
   }
 
-  death_animation(){
+  death_animation(timestamp_base){
     let ctx = canvas.getContext('2d')
-    let k = 1;
+    let k;
     let random = Math.round((Math.random()*4))
     let color = this.color
     let center_x = this.center_x;
     let center_y = this.center_y;
-    animation()
+    let zero = timestamp_base
+    requestAnimationFrame(animation)
     function animation(timestamp){
+      k = Math.floor((timestamp-zero)/ANIMATION_FRAME_TIMING)+1 //Should restrain the timing to 60hz. +1 since frames are 1-20.
         if(k>=0 && k<20){
             let width = DEATH_ANIMATION_WIDTH * DEATH_ANIMATION_SCALE;
             let height = DEATH_ANIMATION_HEIGHT * DEATH_ANIMATION_SCALE;
@@ -117,7 +119,6 @@ class Ball extends BaseObject {
             ctx.drawImage(death_animations.get(color)[random][k],center_x-(width/2),center_y-(BALL_HEIGHT/2),91*3,190*3)
             requestAnimationFrame(animation)
           }
-        k++;
 
     }
   }
