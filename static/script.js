@@ -30,6 +30,7 @@ let animations = []
 let ball_sprite;
 
 const canvas = document.getElementById("canvas")
+const canvas_top = document.getElementById("canvasTop")
 
 const Colors = Object.freeze({
     RED: {name: "red", value: "0deg"},

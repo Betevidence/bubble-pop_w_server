@@ -8,6 +8,11 @@ const DEBUG_NO_RESTORE = true;
 
 const ANIMATIONS_COUNT = 5
 const ANIMATIONS_FRAMES = 20
+const ANIMATION_DURATION = 50
+/**
+ * Used to restrain the animation to 60Hz. 60Hz -> 16.67s per frame.
+ */
+const ANIMATION_FRAME_TIMING = 16.67
 const DEATH_ANIMATION_WIDTH = 91
 const DEATH_ANIMATION_HEIGHT = 190
 const DEATH_ANIMATION_SCALE = 2.5;
