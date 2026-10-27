@@ -373,12 +373,6 @@ async function group_balls(){ //TODO: This is not working properly with continou
     }
 }
 
-function move_balls(){
-    for (let ball of gameData.ballsDict.values()){
-        ball.move_down(1)
-    }
-}
-
 function sort_compare(a,b){
     return a-b;
 }
@@ -896,4 +890,23 @@ async function preload_animations(){
     }
 }
 
+/**
+ * Function used to animate either cannon ball or cannon ball ghost (TODO)
+ */
+function move_cannon_ball(timestamp_base, target){
+    let ctx = canvas_top.getContext('2d')
+    ctx.imageSmoothingEnabled = false
+    requestAnimationFrame((t) => animate(t,timestamp_base))
+    
+    function animate(timestamp,timestamp_previous){
+        let delta = (timestamp-timestamp_previous)/ANIMATION_FRAME_TIMING
+        ctx.clearRect(0,0,canvas_top.width,canvas_top.height)
+        if(!gameObjects.cannon_ball)
+            return;
+        target.x += target.change_x * delta;
+        target.y += target.change_y * delta;
+        ctx.drawImage(ball_sprites.get(target.color),target.x,target.y,target.width,target.height)
+        requestAnimationFrame((t) => animate(t,timestamp))
+    }
+}
 

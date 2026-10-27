@@ -79,22 +79,6 @@ class Ball extends BaseObject {
     return temp;
   }
 
-  move_down(steps) {
-    this.isMoving = true
-    let moved = 0;
-    let interval = setInterval(() => {
-      if (moved < MOVE_LENGTH * steps) {
-        this.y += MOVE_PIXELS;
-        this.element.style.top = this.y + "px";
-        moved += MOVE_PIXELS;
-      } else {
-        clearInterval(interval);}
-        this.update_center();
-        this.isMoving = false;
-    }, MOVE_INTERVAL);
-
-  }
-
   draw_sprite(){
     let ctx = canvas.getContext('2d')
     ctx.imageSmoothingEnabled = false;
@@ -136,7 +120,6 @@ class Cannon extends BaseObject {
     this.color = "black";
     this.rotation = this.rotation.bind(this);
     this.shoot = this.shoot.bind(this);
-
     this.update_center();
   }
   rotation(event) {
@@ -172,8 +155,8 @@ class Cannon extends BaseObject {
     gameObjects.cannon_ball.calc_change();
     gameObjects.cannon_ball.element = gameObjects.cannon_ball.create_element(["ball"]);
     document.body.appendChild(gameObjects.cannon_ball.element);
-
-    setInterval(gameObjects.cannon_ball.move, 3);
+    
+    requestAnimationFrame((t) => move_cannon_ball(t,gameObjects.cannon_ball))
   }
 
   shoot_ghost(event){
@@ -203,7 +186,7 @@ class Cannon extends BaseObject {
       gameObjects.cannon_ball_ghost.calc_change();
       gameObjects.cannon_ball_ghost.element = gameObjects.cannon_ball_ghost.create_element(["ball"])
       document.body.appendChild(gameObjects.cannon_ball_ghost.element)
-      setInterval(gameObjects.cannon_ball_ghost.move, 3);
+      requestAnimationFrame((t) => move_cannon_ball(t,gameObjects.cannon_ball_ghost))
       trace_interval = setInterval(spawn_trace,1);
     }
     
@@ -270,7 +253,6 @@ class Cannon extends BaseObject {
     return temp;
   }
 
-
 }
 
 class CannonBall extends BaseObject {
@@ -296,14 +278,6 @@ class CannonBall extends BaseObject {
     this.change_x = Math.sin(this.direction) * this.velocity * -1;
   }
 
-  move() {
-    this.x += this.change_x;
-    this.y += this.change_y;
-    if(this.element){
-      this.element.style.top = this.y + "px";
-      this.element.style.left = this.x + "px";
-    }
-  }
   create_element(classes) {
     let temp;
     if(DEBUG_SHOW_BALL_DATA){
