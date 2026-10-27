@@ -411,7 +411,7 @@ async function destroy_clusters(){
                     ball.update_element_color();
                     */
                     if(gameFlags.useDeathParticles)
-                        ball.death_animation()
+                        requestAnimationFrame((t) => ball.death_animation(t))
                     gameData.ballsDict.delete(ball.id)
                     gameData.score+=100;
                     document.getElementById("score").textContent = "" + gameData.score;

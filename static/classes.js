@@ -349,8 +349,10 @@ class Signal {
     
     if(gameData.ballsDict.get(this.currentBall.id).isKillable){
       setTimeout(() => {     
-        if(gameFlags.useDeathParticles)
-          gameData.ballsDict.get(this.currentBall.id).death_animation()
+        if(gameFlags.useDeathParticles){
+          let ball = gameData.ballsDict.get(this.currentBall.id)
+          requestAnimationFrame((t) => ball.death_animation(t))
+        }
         gameData.ballsDict.delete(this.currentBall.id)
         gameData.score += 100;
       }, signal_timeout);
