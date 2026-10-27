@@ -265,8 +265,6 @@ class CannonBall extends BaseObject {
     this.color = "blue";
     this.width = BALL_WIDTH;
     this.height = BALL_HEIGHT;
-
-    this.move = this.move.bind(this);
   }
 
   /*
