@@ -717,8 +717,7 @@ function restore_gamestate(){
                 new_ball.x = entry[1].x;
                 new_ball.y = entry[1].y;
                 new_ball.update_center()
-                new_ball.element = new_ball.create_element(["ball"])
-                document.body.appendChild(new_ball.element)
+                new_ball.draw_sprite()
                 gameData.ballsDict.set(entry[0],new_ball)
             }
             gameData.ball_id_counter = gameData_intermediary.ball_id_counter;
