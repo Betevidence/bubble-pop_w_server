@@ -170,7 +170,6 @@ async function check_collision(){
     if(gameObjects.cannon_ball != null)
         gameObjects.cannon_ball.update_center()
     if(gameObjects.cannon_ball && (gameObjects.cannon_ball.center_y>1000 || gameObjects.cannon_ball.center_y < 0)){{
-        gameObjects.cannon_ball.element.remove()
         gameObjects.cannon_ball = null;
         requestAnimationFrame((t) => animation_test(t))
         next()
@@ -186,7 +185,6 @@ async function check_collision(){
     // Create snapshotCluster to calculate what balls should be deleted when split clusters are created
     let id = check_balls()
     if(id >= 0){
-        gameObjects.cannon_ball.element.remove()
         requestAnimationFrame((t) => animation_test(t))
         if(DEBUG_SHOW_CENTERS)
             debug_visualize_centers(gameData.ballsDict.get(id),gameObjects.cannon_ball)
@@ -201,7 +199,6 @@ async function check_collision(){
         //console.log("Snapshot cluster:",snapshotCluster)
         let startSignal = new Signal(gameData.ballsDict.get(id))
         await startSignal.propagate()
-        gameObjects.cannon_ball.element.remove()
         gameObjects.cannon_ball = null;
         await destroy_clusters();
         next();
@@ -247,7 +244,6 @@ function check_collision_ghost(){
         gameObjects.cannon_ball_ghost.update_center()
     if(gameObjects.cannon_ball_ghost && (gameObjects.cannon_ball_ghost.center_y>1000 || gameObjects.cannon_ball_ghost.center_y < 0)){
         clearInterval(trace_interval)
-        gameObjects.cannon_ball_ghost.element.remove()
         gameObjects.cannon_ball_ghost = null;
     }
     // First: Collision with walls
@@ -260,7 +256,6 @@ function check_collision_ghost(){
     if(id > -1){
         clearInterval(trace_interval)
         mark_prediction(gameData.ballsDict.get(id),get_angle(gameData.ballsDict.get(id),gameObjects.cannon_ball_ghost))
-        gameObjects.cannon_ball_ghost.element.remove()
         gameObjects.cannon_ball_ghost = null;
     }
 
@@ -609,7 +604,7 @@ function init_reticle() {
         timer = setTimeout(() => {
             gameObjects.cannon.shoot_ghost(event)
         }, 50);
-        document.getElementById("sampleText").textContent=value++;
+        //document.getElementById("sampleText").textContent=value++;
         
     })
 }
@@ -893,15 +888,16 @@ async function preload_animations(){
 /**
  * Function used to animate either cannon ball or cannon ball ghost (TODO)
  */
-function move_cannon_ball(timestamp_base, target){
+function move_cannon_ball(timestamp_base, target, type ){
     let ctx = canvas_top.getContext('2d')
     ctx.imageSmoothingEnabled = false
     requestAnimationFrame((t) => animate(t,timestamp_base))
-    
     function animate(timestamp,timestamp_previous){
         let delta = (timestamp-timestamp_previous)/ANIMATION_FRAME_TIMING
         ctx.clearRect(0,0,canvas_top.width,canvas_top.height)
-        if(!gameObjects.cannon_ball)
+        if(type === IS_CANNON_BALL && !gameObjects.cannon_ball)
+            return;
+        else if (type === IS_CANNON_BALL_GHOST && !gameObjects.cannon_ball_ghost)
             return;
         target.x += target.change_x * delta;
         target.y += target.change_y * delta;

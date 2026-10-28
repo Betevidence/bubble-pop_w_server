@@ -117,7 +117,7 @@ class Cannon extends BaseObject {
     this.y = CANNON_Y;
     this.stock = [];
     this.stock_elements = [];
-    this.color = "black";
+    this.color = "0deg";
     this.rotation = this.rotation.bind(this);
     this.shoot = this.shoot.bind(this);
     this.update_center();
@@ -156,7 +156,7 @@ class Cannon extends BaseObject {
     gameObjects.cannon_ball.element = gameObjects.cannon_ball.create_element(["ball"]);
     document.body.appendChild(gameObjects.cannon_ball.element);
     
-    requestAnimationFrame((t) => move_cannon_ball(t,gameObjects.cannon_ball))
+    requestAnimationFrame((t) => move_cannon_ball(t,gameObjects.cannon_ball,IS_CANNON_BALL))
   }
 
   shoot_ghost(event){
@@ -184,9 +184,7 @@ class Cannon extends BaseObject {
       gameObjects.cannon_ball_ghost.y = this.center_y - BALL_WIDTH / 2;
       gameObjects.cannon_ball_ghost.update_center();
       gameObjects.cannon_ball_ghost.calc_change();
-      gameObjects.cannon_ball_ghost.element = gameObjects.cannon_ball_ghost.create_element(["ball"])
-      document.body.appendChild(gameObjects.cannon_ball_ghost.element)
-      requestAnimationFrame((t) => move_cannon_ball(t,gameObjects.cannon_ball_ghost))
+      requestAnimationFrame((t) => move_cannon_ball(t,gameObjects.cannon_ball_ghost,IS_CANNON_BALL_GHOST))
       trace_interval = setInterval(spawn_trace,1);
     }
     
@@ -262,7 +260,7 @@ class CannonBall extends BaseObject {
     this.direction; // Radians
     this.change_x;
     this.change_y;
-    this.color = "blue";
+    this.color = "0deg";
     this.width = BALL_WIDTH;
     this.height = BALL_HEIGHT;
   }

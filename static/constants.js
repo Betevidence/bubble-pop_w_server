@@ -30,6 +30,9 @@ const CANNON_HEIGHT = 150;
 const CANNON_X = 625;
 const CANNON_Y = 500;
 
+const IS_CANNON_BALL = 1;
+const IS_CANNON_BALL_GHOST = 2;
+
 const WALL_WIDTH = 15
 const WALL_HEIGHT = 600
 const WALL_Y = 100
