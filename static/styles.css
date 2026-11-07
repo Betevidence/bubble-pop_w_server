@@ -1,3 +1,8 @@
+html, body{
+    overflow: hidden;
+}
+
+
 .cannon {
     position: absolute;
     z-index: 999;
@@ -43,22 +48,63 @@ img {
  
 }
 
-.background{
-    position: absolute;
-    top: -40%;
-    left: 0px;
-    z-index: -9999;
-    width: 100%;
+:root {
+    --offset-k-width: 20vw;
+    --offset-k-height: 30vh;
 }
 
-.base{
-    width: 120%;
-    top: -60%;
-    left: -10%;
+.backgroundContainer > *{
+        position: absolute;
+        background-repeat: no-repeat;
+        background-position: center center;
+        background-size: cover;
+        width: 100%;
+        height: 100%;
+    }
+    #backgroundBase {
+	    background-image: url(images/background/base.png);
+    }
+    #clouds3_1 {
+        background-image: url(images/background/clouds3_1.png);
+    }
+    #clouds3_2 {
+        background-image: url(images/background/clouds3_2.png);
+    }
+    #clouds4 {
+        background-image: url(images/background/clouds4.png);
+    }
+    #clouds5 {
+        background-image: url(images/background/clouds5.png);
+    }
+    #clouds6 {
+        background-image: url(images/background/clouds6.png);
+    }
+    #gradients {
+        background-image: url(images/background/gradients.png);
+    }
+
+@media (orientation: landscape){
+    .backgroundContainer{
+        position: absolute;
+        top: calc(calc(calc(100vw + var(--offset-k-width)) - 100vh)/-2);
+        left: calc(-1*var(--offset-k-width)/2);
+        width: calc(100vw + var(--offset-k-width));
+        height: calc(100vw + var(--offset-k-width));
+    }
+}
+
+@media (orientation: portrait){
+    .backgroundContainer{
+        position: absolute;
+        top: calc(-1*var(--offset-k-height)/2);
+        left: calc(calc(calc(100vh + var(--offset-k-height)) - 100vw)/-2);
+        width: 130vh;
+        height: 130vh;
+    }
 }
 
 #sample{
     position: absolute;
     top: 0px;
-    left: 960px;
+    left: 0px;
 }
