@@ -81,8 +81,8 @@ function init_objects(){
     document.body.appendChild(gameObjects.cannon.element);
     window.addEventListener("mousemove",gameObjects.cannon.rotation)
     window.addEventListener("click",gameObjects.cannon.shoot)
+    requestAnimationFrame((t) => animation_test(t))
     if(!gameFlags.useRestored){
-        requestAnimationFrame((t) => animation_test(t))
         generate_balls2()
         next()
     }
