@@ -24,6 +24,7 @@ let gameData = {
     new_balls: [],  // Stores references to balls in the recently created row
     intervals: [],
     stock: [],
+    user_mode: 0,
 }
 
 let animations = []
@@ -56,6 +57,10 @@ window.addEventListener("load",()=>{
         restore_gamestate() //<- Should go here or something
     init_objects()
     init_interface()
+    if(client_width > client_height)
+        gameData.user_mode = MODE_LANDSCAPE;
+    else
+        gameData.user_mode = MODE_PORTRAIT
 })
 function test_obj(){
     let testObj = document.createElement("div")

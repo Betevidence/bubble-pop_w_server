@@ -49,3 +49,5 @@ const MOVE_PIXELS = 3;
 const MOVE_LENGTH = 45;
 const MOVE_INTERVAL = 25;
 
+const MODE_LANDSCAPE = 0;
+const MODE_PORTRAIT = 1;
