@@ -33,6 +33,8 @@ let ball_sprite;
 const canvas = document.getElementById("canvas")
 const canvas_top = document.getElementById("canvasTop")
 
+let client_width = document.documentElement.clientWidth
+let client_height = document.documentElement.clientHeight
 const Colors = Object.freeze({
     RED: {name: "red", value: "0deg"},
     BLUE: {name: "blue", value: "270deg"},
