@@ -48,8 +48,8 @@ class Ball extends BaseObject {
     super();
     this.id = id;
     this.clusterId;
-    this.width = BALL_WIDTH;
-    this.height = BALL_HEIGHT;
+    this.width = layoutData.ball.width;
+    this.height = layoutData.ball.height;
     this.color = "0deg"
     this.isMarked = false;
     this.isKillable = false;
@@ -100,7 +100,7 @@ class Ball extends BaseObject {
             let width = DEATH_ANIMATION_WIDTH * DEATH_ANIMATION_SCALE;
             let height = DEATH_ANIMATION_HEIGHT * DEATH_ANIMATION_SCALE;
             ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(death_animations.get(color)[random][k],center_x-(width/2),center_y-(BALL_HEIGHT/2),91*3,190*3)
+            ctx.drawImage(death_animations.get(color)[random][k],center_x-(width/2),center_y-(layoutData.ball.height/2),91*3,190*3)
             requestAnimationFrame(animation)
           }
 
@@ -111,10 +111,10 @@ class Ball extends BaseObject {
 class Cannon extends BaseObject {
   constructor() {
     super();
-    this.width = CANNON_WIDTH;
-    this.height = CANNON_HEIGHT;
-    this.x = CANNON_X;
-    this.y = CANNON_Y;
+    this.width = layoutData.cannon.width;
+    this.height = layoutData.cannon.height;
+    this.x = (client_width/2)-(this.width/2);
+    this.y = layoutData.cannon.y;
     this.stock = [];
     this.stock_elements = [];
     this.color = "0deg";
@@ -149,8 +149,8 @@ class Cannon extends BaseObject {
     gameObjects.cannon_ball.direction = angle;
     gameObjects.cannon_ball.color = this.stock.shift().value
     this.stock_load()
-    gameObjects.cannon_ball.x = this.center_x - BALL_HEIGHT / 2;
-    gameObjects.cannon_ball.y = this.center_y - BALL_WIDTH / 2;
+    gameObjects.cannon_ball.x = this.center_x - layoutData.ball.height / 2;
+    gameObjects.cannon_ball.y = this.center_y - layoutData.ball.width / 2;
     gameObjects.cannon_ball.update_center();
     gameObjects.cannon_ball.calc_change();
     gameObjects.cannon_ball.element = gameObjects.cannon_ball.create_element(["ball"]);
@@ -164,8 +164,8 @@ class Cannon extends BaseObject {
       return;
     delete_traces()
     if(gameObjects.cannon_ball_ghost){
-      gameObjects.cannon_ball_ghost.x = gameObjects.cannon.center_x - BALL_HEIGHT / 2;
-      gameObjects.cannon_ball_ghost.y = gameObjects.cannon.center_y - BALL_WIDTH / 2;
+      gameObjects.cannon_ball_ghost.x = gameObjects.cannon.center_x - layoutData.ball.height / 2;
+      gameObjects.cannon_ball_ghost.y = gameObjects.cannon.center_y - layoutData.ball.width / 2;
       let x = this.center_x - event.x;
       let y = this.center_y - event.y;
       let angle = Math.atan2(x, y)
@@ -180,8 +180,8 @@ class Cannon extends BaseObject {
       gameObjects.cannon_ball_ghost = new CannonBall();
       gameObjects.cannon_ball_ghost.direction = angle;
       gameObjects.cannon_ball_ghost.velocity = GHOST_VELOCITY
-      gameObjects.cannon_ball_ghost.x = this.center_x - BALL_HEIGHT / 2;
-      gameObjects.cannon_ball_ghost.y = this.center_y - BALL_WIDTH / 2;
+      gameObjects.cannon_ball_ghost.x = this.center_x - layoutData.ball.height / 2;
+      gameObjects.cannon_ball_ghost.y = this.center_y - layoutData.ball.width / 2;
       gameObjects.cannon_ball_ghost.update_center();
       gameObjects.cannon_ball_ghost.calc_change();
       requestAnimationFrame((t) => move_cannon_ball(t,gameObjects.cannon_ball_ghost,IS_CANNON_BALL_GHOST))
@@ -261,8 +261,8 @@ class CannonBall extends BaseObject {
     this.change_x;
     this.change_y;
     this.color = "0deg";
-    this.width = BALL_WIDTH;
-    this.height = BALL_HEIGHT;
+    this.width = layoutData.ball.width;
+    this.height = layoutData.ball.height;
   }
 
   /*

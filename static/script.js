@@ -337,8 +337,8 @@ function check_collision_ghost(){
  * Create left and right walls
  */
 function generate_walls(){
-    gameObjects.wall_left = get_wall(WALL_LEFT_X,WALL_Y)
-    gameObjects.wall_right = get_wall(WALL_LEFT_X + WALL_RIGHT_OFFSET_X,WALL_Y)
+    gameObjects.wall_left = get_wall(layoutData.wall.left_x,layoutData.wall.y)
+    gameObjects.wall_right = get_wall(layoutData.wall.right_x,layoutData.wall.y)
 
     document.body.appendChild(gameObjects.wall_left.element)
     document.body.appendChild(gameObjects.wall_right.element)
@@ -347,8 +347,8 @@ function generate_walls(){
         let temp = new BaseObject()
         temp.x = x;
         temp.y = y;
-        temp.width = WALL_WIDTH;
-        temp.height = WALL_HEIGHT;
+        temp.width = layoutData.wall.width;
+        temp.height = layoutData.wall.height
         temp.color = "black"
         temp.element = temp.create_element(["wall"])
         return temp;
@@ -361,12 +361,12 @@ function generate_balls(){
     let id = 0;
     for (let i = 0;i<count;i++){
         for (let j = 0;j<count;j++){
-            let ball_y = CREATION_Y + (BALL_HEIGHT - 5) * i;
+            let ball_y = CREATION_Y + (layoutData.ball.height - 5) * i;
             let ball_x;
             if(i % 2 == 0)
-                ball_x = CREATION_X + BALL_WIDTH * j
+                ball_x = CREATION_X + layoutData.ball.width * j
             else 
-                ball_x = CREATION_X + (BALL_WIDTH/2) + (BALL_WIDTH) * j
+                ball_x = CREATION_X + (layoutData.ball.width/2) + (layoutData.ball.width) * j
             let noise = perlin.get(ball_x/100,ball_y/100)
             if(noise>0.1)
                 continue;
@@ -407,7 +407,7 @@ async function group_balls(){ //TODO: This is not working properly with continou
         for(let sec_ball of gameData.ballsDict.values()){
             if(sec_ball.isKillable && prime_ball !== sec_ball){
                 let distance = get_hypo(prime_ball.center_x,prime_ball.center_y,sec_ball.center_x,sec_ball.center_y)
-                if( distance > 0 && distance < 55){
+                if( distance > 0 && distance < layoutData.ball.width + layoutData.ball.width/10){
                     prime_ball.adjacent.push(sec_ball)
                 }
             }
@@ -532,16 +532,16 @@ Generate 1 row of balls at a time
 Use virtual coordinates to interact with noise
 */
 function generate_balls2(){
-     let count = 7
-     gameData.new_balls = []
-     for (let i = 0;i<count;i++){
+    let count = 7
+    gameData.new_balls = []
+    for (let i = 0;i<count;i++){
         let id = gameData.ball_id_counter;
-        let ball_y = CREATION_Y + (BALL_HEIGHT - 10);
+        let ball_y = layoutData.spawn.y + (layoutData.ball.height - 10);
         let ball_x;
         if(gameData.row_counter % 2 == 0)
-            ball_x = CREATION_X + BALL_WIDTH * i
+            ball_x = layoutData.spawn.x + layoutData.ball.width * i
         else 
-            ball_x = CREATION_X + (BALL_WIDTH/2) + (BALL_WIDTH) * i
+            ball_x = layoutData.spawn.x + (layoutData.ball.width/2) + (layoutData.ball.width) * i
         let noise = perlin.get((ball_x*gameData.row_counter)/100,(ball_y*gameData.row_counter)/100)
         if(noise>0.1)
             continue;
@@ -590,18 +590,18 @@ function get_angle(object1,object2){
 }
 
 function determine_zone(ball,angle){
-    let height_offset = (BALL_HEIGHT - 6)
-    let width_offset = (BALL_WIDTH - 25)
+    let height_offset = (layoutData.ball.height - layoutData.ball.width/10 - 1)
+    let width_offset = (layoutData.ball.width - layoutData.ball.width/2)
     if(angle>=270&&angle<330) //Upper left
         return {x: ball.x - width_offset, y: ball.y + height_offset}
     else if(angle>=330||(angle<30)) //Middle left
-        return {x: ball.x - BALL_WIDTH, y: ball.y}
+        return {x: ball.x - layoutData.ball.width, y: ball.y}
     else if(angle>=30&&angle<90) // Lower left
         return {x: ball.x - width_offset, y: ball.y - height_offset}
     else if(angle>=210&&angle<270) // Upper right
         return {x: ball.x + width_offset, y: ball.y + height_offset}
     else if(angle>=150&&angle<210) // Middle right
-        return {x: ball.x + BALL_WIDTH, y: ball.y}
+        return {x: ball.x + layoutData.ball.width, y: ball.y}
     else if(angle>=90&&angle<150) // Lower right
         return {x: ball.x + width_offset, y: ball.y - height_offset}
 
@@ -867,7 +867,7 @@ function animation_test(timestamp_base){
             if(isMoving && moved < MOVE_LENGTH)
                 moved += MOVE_PIXELS;
             for(let ball of gameData.ballsDict.values()){
-                if(isMoving && ball.isKillable && moved < MOVE_LENGTH){
+                if(isMoving && ball.isKillable && moved < layoutData.ball.height-(layoutData.ball.height/10)){
                     ball.y += MOVE_PIXELS;
                     ball.update_center();
                 }
