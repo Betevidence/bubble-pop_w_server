@@ -536,7 +536,7 @@ function generate_balls2(){
     gameData.new_balls = []
     for (let i = 0;i<count;i++){
         let id = gameData.ball_id_counter;
-        let ball_y = layoutData.spawn.y + (layoutData.ball.height - 10);
+        let ball_y = layoutData.spawn.y + (layoutData.ball.height - layoutData.ball.height/5);
         let ball_x;
         if(gameData.row_counter % 2 == 0)
             ball_x = layoutData.spawn.x + layoutData.ball.width * i
@@ -590,7 +590,7 @@ function get_angle(object1,object2){
 }
 
 function determine_zone(ball,angle){
-    let height_offset = (layoutData.ball.height - layoutData.ball.width/10 - 1)
+    let height_offset = (layoutData.ball.height - layoutData.ball.height/5);
     let width_offset = (layoutData.ball.width - layoutData.ball.width/2)
     if(angle>=270&&angle<330) //Upper left
         return {x: ball.x - width_offset, y: ball.y + height_offset}
@@ -864,7 +864,7 @@ function animation_test(timestamp_base){
         k = Math.floor((timestamp-zero)/ANIMATION_FRAME_TIMING)
         if(k<ANIMATION_DURATION){
             ctx.clearRect(0,0,canvas.width,canvas.height)
-            if(isMoving && moved < MOVE_LENGTH)
+            if(isMoving && moved < layoutData.ball.height-(layoutData.ball.height/10))
                 moved += MOVE_PIXELS;
             for(let ball of gameData.ballsDict.values()){
                 if(isMoving && ball.isKillable && moved < layoutData.ball.height-(layoutData.ball.height/10)){
