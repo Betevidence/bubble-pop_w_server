@@ -15,6 +15,34 @@ let gameFlags = {
     useRestored: false,
 }
 
+/**
+ * Data used to position and scale objects etc for responsivness
+ */
+let layoutData = {
+    spawn: {
+        x: 0,
+        y: 0,
+    },
+    wall: {
+        width: 0,
+        height: 0,
+        left_x: 0,
+        right_x: 0,
+        y: 0,
+    },
+    cannon: {
+        width: 0,
+        height: 0,
+        x: 0,
+        y: 0,
+    },
+    ball: {
+        width: 0,
+        height: 0,
+    }
+
+}
+
 let gameData = {
     ballsDict: new Map(), // Map. Key: Ball.id. Value: Ball
     ball_id_counter: 0,
@@ -51,6 +79,8 @@ let traces = []
 let test_counter = 0;
 let isMoving = true;
 window.addEventListener("load",()=>{
+    console.log(client_width,client_height)
+    calculate_layout()
     preload_animations()
     ball_sprite = new Image()
     ball_sprite.src = "static/images/ball16.png"
@@ -59,10 +89,20 @@ window.addEventListener("load",()=>{
         restore_gamestate() //<- Should go here or something
     init_objects()
     init_interface()
-    if(client_width > client_height)
-        gameData.user_mode = MODE_LANDSCAPE;
-    else
-        gameData.user_mode = MODE_PORTRAIT
+    canvas.width = client_width; // Client seems to give the correct dimensions (rather than window)
+    canvas.height = client_height;
+    canvas_top.width = client_width;
+    canvas_top.height = client_height;
+    /*canvas.width = 1920;
+    canvas.height = 1080;
+    canvas_top.width = 1920;
+    canvas_top.height = 1080;*/
+    console.log({
+    width: window.innerWidth,
+    height: window.innerHeight,
+    clientWidth: document.documentElement.clientWidth,
+    clientHeight: document.documentElement.clientHeight,
+  });
 })
 function test_obj(){
     let testObj = document.createElement("div")
@@ -911,4 +951,51 @@ function move_cannon_ball(timestamp_base, target, type ){
         requestAnimationFrame((t) => animate(t,timestamp))
     }
 }
+
+function calculate_layout(){
+    if(client_width > client_height)
+        gameData.user_mode = MODE_LANDSCAPE;
+    else
+        gameData.user_mode = MODE_PORTRAIT
+
+    if(gameData.user_mode === MODE_LANDSCAPE)
+        layout_landscape()
+    else if(gameData.user_mode === MODE_PORTRAIT)
+        layout_portrait()
+}
+
+function layout_landscape(){
+    layoutData.spawn.x = 500
+
+    layoutData.wall.height = 700;
+    layoutData.wall.width = 15;
+    layoutData.wall.y = 100;
+    layoutData.wall.left_x = client_width/4;
+    layoutData.wall.right_x = client_width-(client_width/4)-layoutData.wall.width
+
+    
+}
+
+function layout_portrait(){
+    // Spawn
+    layoutData.spawn.x = client_width/10;
+
+    // Walls
+    layoutData.wall.height = 700;
+    layoutData.wall.width = 15;
+    layoutData.wall.y = 100;
+    layoutData.wall.left_x = client_width/30;
+    layoutData.wall.right_x = client_width-(client_width/30)-layoutData.wall.width
+
+    // Ball
+    layoutData.ball.width = 25;
+    layoutData.ball.height = 25;
+
+    // Cannon
+    layoutData.cannon.width = client_height/7;
+    layoutData.cannon.height = client_height/7;
+    layoutData.cannon.x = client_width/2-layoutData.cannon.width;
+    layoutData.cannon.y = client_height-(client_height/5);
+}
+
 
