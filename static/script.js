@@ -532,16 +532,16 @@ Generate 1 row of balls at a time
 Use virtual coordinates to interact with noise
 */
 function generate_balls2(){
-    let count = 7
+    let count = CREATION_COUNT
     gameData.new_balls = []
     for (let i = 0;i<count;i++){
         let id = gameData.ball_id_counter;
         let ball_y = layoutData.spawn.y + (layoutData.ball.height - layoutData.ball.height/5);
         let ball_x;
         if(gameData.row_counter % 2 == 0)
-            ball_x = layoutData.spawn.x + layoutData.ball.width * i
+            ball_x = layoutData.spawn.x + (layoutData.ball.width * i)
         else 
-            ball_x = layoutData.spawn.x + (layoutData.ball.width/2) + (layoutData.ball.width) * i
+            ball_x = layoutData.spawn.x + (layoutData.ball.width/2) + (layoutData.ball.width * i)
         let noise = perlin.get((ball_x*gameData.row_counter)/100,(ball_y*gameData.row_counter)/100)
         if(noise>0.1)
             continue;
@@ -978,18 +978,19 @@ function layout_landscape(){
 
 function layout_portrait(){
     // Spawn
-    layoutData.spawn.x = client_width/10;
+    layoutData.spawn.x = client_width/30*2
 
     // Walls
-    layoutData.wall.height = 700;
-    layoutData.wall.width = 15;
-    layoutData.wall.y = 100;
+    layoutData.wall.height = client_height-(client_height/4);
+    layoutData.wall.width = client_width/30;
+    layoutData.wall.y = client_height/8;
     layoutData.wall.left_x = client_width/30;
     layoutData.wall.right_x = client_width-(client_width/30)-layoutData.wall.width
 
     // Ball
-    layoutData.ball.width = 25;
-    layoutData.ball.height = 25;
+    let side = (client_width - (client_width/30)*4)/(CREATION_COUNT + 0.5) // Add .5 since one row is adjusted .5 balls
+    layoutData.ball.width = side;
+    layoutData.ball.height = side;
 
     // Cannon
     layoutData.cannon.width = client_height/7;

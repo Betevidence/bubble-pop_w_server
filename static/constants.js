@@ -21,6 +21,7 @@ const DEATH_ANIMATION_SCALE = 2.5;
 
 const CREATION_X = 500; // Upper corner of ball spawnzone
 const CREATION_Y = 0; // Upper corner of ball spawnzone
+const CREATION_COUNT = 7; // Number of balls per row
 
 const CANNONBALL_VELOCITY = 10
 const GHOST_VELOCITY = 20
