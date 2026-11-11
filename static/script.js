@@ -979,6 +979,7 @@ function layout_landscape(){
 function layout_portrait(){
     // Spawn
     layoutData.spawn.x = client_width/30*2
+    layoutData.spawn.y = client_height/100;
 
     // Walls
     layoutData.wall.height = client_height-(client_height/4);
