@@ -965,13 +965,29 @@ function calculate_layout(){
 }
 
 function layout_landscape(){
-    layoutData.spawn.x = 500
+    let side = (client_width/4)/(CREATION_COUNT + 0.5) // Add .5 since one row is adjusted .5 balls
+    
+    // Spawn
+    layoutData.spawn.x = (client_width/2)-(side*3.75)
+    layoutData.spawn.y = client_height/100;
+    let spawn_width = side * 7.5
 
-    layoutData.wall.height = 700;
-    layoutData.wall.width = 15;
-    layoutData.wall.y = 100;
-    layoutData.wall.left_x = client_width/4;
-    layoutData.wall.right_x = client_width-(client_width/4)-layoutData.wall.width
+    // Walls
+    layoutData.wall.height = client_height-(client_height/4);
+    layoutData.wall.width = client_width/100;
+    layoutData.wall.y = client_height/8;
+    layoutData.wall.left_x = (client_width/2)-(spawn_width/2)-layoutData.wall.width
+    layoutData.wall.right_x = (client_width/2)+(spawn_width/2)
+
+    // Ball
+    layoutData.ball.width = side;
+    layoutData.ball.height = side;
+
+    // Cannon
+    layoutData.cannon.width = client_height/7;
+    layoutData.cannon.height = client_height/7;
+    layoutData.cannon.x = client_width/2-layoutData.cannon.width;
+    layoutData.cannon.y = client_height-(client_height/5);
 
     
 }
@@ -994,8 +1010,8 @@ function layout_portrait(){
     layoutData.ball.height = side;
 
     // Cannon
-    layoutData.cannon.width = client_height/7;
-    layoutData.cannon.height = client_height/7;
+    layoutData.cannon.width = client_height/6;
+    layoutData.cannon.height = client_height/6;
     layoutData.cannon.x = client_width/2-layoutData.cannon.width;
     layoutData.cannon.y = client_height-(client_height/5);
 }
