@@ -1,5 +1,7 @@
 html, body{
-    overflow: hidden;
+    overflow: clip;
+    width: 100vw;
+    height: 100vh;
 }
 
 .topGradient{
@@ -59,7 +61,17 @@ img {
     --offset-k-width: 20vw;
     --offset-k-height: 30vh;
 }
-
+#backgroundClipper{
+    width: 100vw;
+    height: 100vh;
+    overflow: clip;
+    position: absolute;
+    top: 0px;
+    left: 0px;
+}
+.backgroundContainer{
+    position: absolute;
+}
 .backgroundContainer > *{
         position: absolute;
         background-repeat: no-repeat;
@@ -93,7 +105,6 @@ img {
 
 @media (orientation: landscape){
     .backgroundContainer{
-        position: absolute;
         top: calc(calc(calc(100vw + var(--offset-k-width)) - 100vh)/-2);
         left: calc(-1*var(--offset-k-width)/2);
         width: calc(100vw + var(--offset-k-width));
@@ -103,7 +114,6 @@ img {
 
 @media (orientation: portrait){
     .backgroundContainer{
-        position: absolute;
         top: calc(-1*var(--offset-k-height)/2);
         left: calc(calc(calc(100vh + var(--offset-k-height)) - 100vw)/-2);
         width: 130vh;
