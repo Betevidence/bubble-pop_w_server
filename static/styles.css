@@ -12,6 +12,15 @@ html, body{
     height: 15%;
     background-image: linear-gradient(to bottom, rgba(0,0,0,1) 30%, rgba(0,0,0,0));
 }
+
+.menuBtn{
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    height: 30px;
+    width: 30px;
+    background-color: red;
+}
 .cannon {
     position: absolute;
     z-index: 999;
@@ -110,6 +119,9 @@ img {
         width: calc(100vw + var(--offset-k-width));
         height: calc(100vw + var(--offset-k-width));
     }
+    .menuBtn{
+        display: none;;
+    }
 }
 
 @media (orientation: portrait){
@@ -118,6 +130,9 @@ img {
         left: calc(calc(calc(100vh + var(--offset-k-height)) - 100vw)/-2);
         width: 130vh;
         height: 130vh;
+    }
+    .menuBtn{
+        display: block;
     }
 }
 

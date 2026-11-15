@@ -809,13 +809,20 @@ function init_interface(){
     if(gameFlags.useDeathParticles)
         switchDeathParticles.checked = true;
     const modal = new bootstrap.Modal(document.getElementById("settingsModal")) // jQuery reference API removed :D
-    document.addEventListener("keypress",(event)=>{
-        if(event.key === 'm'){
-            modal.show()
-            gameFlags.paused = true;
-            delete_traces()
-        }
-    })
+    if(gameData.user_mode == MODE_PORTRAIT){document.getElementById("menuBtn").addEventListener("click",()=>{
+       modal.show()
+        gameFlags.paused = true;
+        delete_traces() 
+    })}
+    else{
+        document.addEventListener("keypress",(event)=>{
+            if(event.key === 'm'){
+                modal.show()
+                gameFlags.paused = true;
+                delete_traces()
+            }
+        })
+    }
     document.getElementById("settingsModal").addEventListener("hidden.bs.modal",()=>{
         setTimeout(() => {
             gameFlags.paused = false;
