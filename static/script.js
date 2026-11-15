@@ -960,15 +960,14 @@ function move_cannon_ball(timestamp_base, target, type ){
 }
 
 function calculate_layout(){
-    if(client_width > client_height)
+    if(client_width > client_height){
         gameData.user_mode = MODE_LANDSCAPE;
-    else
-        gameData.user_mode = MODE_PORTRAIT
-
-    if(gameData.user_mode === MODE_LANDSCAPE)
         layout_landscape()
-    else if(gameData.user_mode === MODE_PORTRAIT)
+    }
+    else{
+        gameData.user_mode = MODE_PORTRAIT
         layout_portrait()
+    }
 }
 
 function layout_landscape(){
